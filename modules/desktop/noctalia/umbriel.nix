@@ -361,10 +361,12 @@
                 {
                   name = "thunderbird";
                   spawn_when_empty = "thunderbird";
+                  sticky = true;
                 }
                 {
                   name = "steam";
                   spawn_when_empty = "steam";
+                  sticky = true;
                 }
               ];
 
