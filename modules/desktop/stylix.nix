@@ -102,8 +102,6 @@
             obsidian.enable = false;
             rofi.enable = false;
             spicetify.enable = false;
-            # Home Manager removed wayprompt after nixpkgs dropped the package.
-            wayprompt.enable = false;
             yazi.enable = false;
           };
         };
