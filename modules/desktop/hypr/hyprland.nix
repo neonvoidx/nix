@@ -304,6 +304,7 @@
                 hl.workspace_rule({ workspace = "12", default_name = "t", monitor = secondary_monitor })
                 hl.workspace_rule({
                   workspace = "13",
+                  default_name = "d",
                   monitor = (portrait_monitor ~= "" and portrait_monitor or default_monitor),
                   default = true,
                   layout = "master",
@@ -313,6 +314,7 @@
                 hl.workspace_rule({ workspace = "10", default_name = "s" })
                 hl.workspace_rule({ workspace = "11", default_name = "g" })
                 hl.workspace_rule({ workspace = "12", default_name = "t" })
+                hl.workspace_rule({ workspace = "13", default_name = "d" })
               end
 
               -- -----------------------------------------------------------------------
@@ -347,8 +349,30 @@
 
               hl.bind(mod .. " + q", hl.dsp.window.close())
               hl.bind(mod .. " + SHIFT + Space", function()
-                hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-                hl.dispatch(hl.dsp.window.center())
+                local window = hl.get_active_window()
+                if not window then return end
+                if window.floating then
+                  hl.dispatch(hl.dsp.window.float({ action = "unset", window = window }))
+                  return
+                end
+
+                hl.dispatch(hl.dsp.window.float({ action = "set", window = window }))
+                local monitor = window.monitor
+                if not window.floating or not monitor then return end
+
+                -- Floating restores a cached size. Shrink only excess height,
+                -- leaving room for Noctalia's reserved area and both borders.
+                -- monitor.mode is already in logical, rotated/scaled coordinates.
+                local reserved = monitor.reserved
+                local border = hl.get_config("general.border_size")
+                local max_height = math.max(1, math.floor(
+                  monitor.mode.height - reserved.top - reserved.bottom - 2 * border
+                ))
+                local size = window.size
+                if size.y > max_height then
+                  hl.dispatch(hl.dsp.window.resize({ x = size.x, y = max_height, window = window }))
+                end
+                hl.dispatch(hl.dsp.window.center({ window = window }))
               end)
               hl.bind(mod .. " + f", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
               hl.bind(mod .. " + SHIFT + f", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
@@ -798,7 +822,7 @@
                   new_status = "slave",
                   new_on_top = false,
                   allow_small_split = false,
-                  mfact = 0.60,
+                  mfact = 0.55,
                 },
 
                 decoration = {
@@ -876,7 +900,7 @@
                 cursor = { warp_on_monitor_change = 1 },
                 misc = { new_float_force_onscreen = 2, float_force_onscreen = 2 },
                 decoration = {
-                  wobble = { enabled = true },
+                  wobble = { enabled = true, intensity = 1.0, mesh = 16 },
                   blur = { variant = "acrylic" },
                 },
               })
@@ -898,7 +922,7 @@
 
               -- ## Springs
               -- A firmer, nearly critically damped spring settles quickly with little bounce.
-              local spring = { type = "spring", mass = 1, stiffness = 160, damping = 24 }
+              local spring = { type = "spring", mass = 1, stiffness = 225, damping = 28.5 }
               hl.curve("easy", spring)
 
               -- Transition durations are in deciseconds: 1 = 100 ms.
@@ -910,8 +934,8 @@
               end
 
               -- ## Windows
-              hl.animation({ leaf = "windows", enabled = true, speed = 3, spring = "easy" })
-              hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.6, spring = "easy", style = "popin 87%" })
+              hl.animation({ leaf = "windows", enabled = true, speed = 2.5, spring = "easy" })
+              hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.2, spring = "easy", style = "popin 87%" })
               hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.2, bezier = "linear", style = "popin 87%" })
               hl.animation({ leaf = "fade", enabled = true, speed = 1.8, bezier = "quick" })
               hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.2, bezier = "almostLinear" })
