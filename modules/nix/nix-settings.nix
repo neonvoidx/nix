@@ -40,7 +40,11 @@
             export CACHIX_AUTH_TOKEN
 
             for path in $OUT_PATHS; do
-              ${pkgs.cachix}/bin/cachix push neonvoidx "$path"
+              # A failing post-build hook aborts Nix's build loop; cache
+              # uploads must never break a local build or system switch.
+              if ! ${pkgs.cachix}/bin/cachix push neonvoidx "$path"; then
+                echo "warning: cachix push failed for $path" >&2
+              fi
             done
           '';
           # enable flakes
