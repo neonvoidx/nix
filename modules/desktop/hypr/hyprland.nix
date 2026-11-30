@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   den.aspects.hyprland =
     { host, ... }:
@@ -28,31 +29,8 @@
           ...
         }:
         let
-          # This fork is not packaged in nixpkgs. Use its plugin builder without
-          # adding flake inputs; only the release version and hash need updating.
-          hyprexpo = pkgs.hyprlandPlugins.mkHyprlandPlugin (finalAttrs: {
-            pluginName = "hyprexpo";
-            version = "0.57.2+1";
-            inherit (pkgs) hyprland;
-            src = pkgs.fetchFromGitHub {
-              owner = "sandwichfarm";
-              repo = "hyprexpo";
-              tag = "v${finalAttrs.version}";
-              hash = "sha256-6RHapQW788rBE2DlNFmfClYZLX65ugr4bT/HV9SJbIc=";
-            };
-            # Upstream's make install targets a live hyprpm installation.
-            installPhase = ''
-              runHook preInstall
-              install -Dm755 hyprexpo.so "$out/lib/libhyprexpo.so"
-              runHook postInstall
-            '';
-            meta = {
-              description = "Workspace overview for Hyprland";
-              homepage = "https://github.com/sandwichfarm/hyprexpo";
-              license = lib.licenses.bsd3;
-              platforms = lib.platforms.linux;
-            };
-          });
+          # Use upstream packaging with this system's nixpkgs Hyprland.
+          hyprexpo = pkgs.callPackage "${inputs.hyprexpo}/default.nix" { };
 
           isMultiMonitor = host.isMultiMonitor or false;
           scriptsDir = "${config.xdg.configHome}/hypr/scripts";

@@ -480,6 +480,23 @@
         "type": "github"
       }
     },
+    "hyprexpo": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795963622,
+        "narHash": "sha256-yX3Nklpn5BKXUmsMnAr2Zn1YkZMjfyPHl1hDS3/9YbI=",
+        "owner": "sandwichfarm",
+        "repo": "hyprexpo",
+        "rev": "251665fbc8041f72aeee2e3289ccfdb86664eefd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sandwichfarm",
+        "ref": "master",
+        "repo": "hyprexpo",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1763762820,
@@ -966,6 +983,7 @@
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_3",
         "home-manager": "home-manager",
+        "hyprexpo": "hyprexpo",
         "import-tree": "import-tree_2",
         "luciole": "luciole",
         "multiverse": "multiverse",

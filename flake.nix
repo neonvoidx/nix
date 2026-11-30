@@ -46,6 +46,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hyprexpo = {
+      url = "github:sandwichfarm/hyprexpo/master";
+      flake = false;
+    };
     import-tree.url = "github:denful/import-tree";
     luciole.url = "git+https://github.com/noctalia-dev/luciole?shallow=1";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
