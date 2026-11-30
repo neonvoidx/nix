@@ -461,15 +461,17 @@
 
               for key, direction in pairs({
                 h = "left",
-                Left = "left",
                 j = "down",
-                Down = "down",
                 k = "up",
-                Up = "up",
                 l = "right",
-                Right = "right",
               }) do
                 hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = direction }), { repeating = true })
+                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { repeating = true })
+              end
+
+              -- Arrow keys focus monitors directly; Shift+arrows still move windows.
+              for key, direction in pairs({ Left = "left", Right = "right", Up = "up", Down = "down" }) do
+                hl.bind(mod .. " + " .. key, hl.dsp.focus({ monitor = direction:sub(1, 1) }), { repeating = true })
                 hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { repeating = true })
               end
 
