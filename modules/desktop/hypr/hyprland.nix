@@ -860,7 +860,7 @@
                   dim_strength = 5.0e-2,
                   blur = {
                     enabled = true,
-                    size = 8,
+                    size = 1,
                     passes = 1,
                     new_optimizations = true,
                     ignore_opacity = true,
@@ -922,7 +922,7 @@
                 misc = { new_float_force_onscreen = 2, float_force_onscreen = 2 },
                 decoration = {
                   wobble = { enabled = true, intensity = 1.0, mesh = 16 },
-                  blur = { variant = "acrylic" },
+                  blur = { variant = "haze", haze={intensity=1.0, iridescence=1.0 }},
                 },
               })
               if is_laptop then
