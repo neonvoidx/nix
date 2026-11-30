@@ -26,12 +26,18 @@
         settings = {
           nix-path = [ "nixpkgs=${inputs.nixpkgs}" ];
           # Push realised local builds into the personal Cachix cache.
+          # The hook runs as root in the Nix daemon environment, so it has to
+          # load the SOPS-decrypted token itself rather than inherit a shell
+          # variable. Keep the secret out of the store by reading it at runtime.
           post-build-hook = pkgs.writeShellScript "push-to-neonvoidx-cachix" ''
             set -eu
 
-            if [ -z "$OUT_PATHS" ]; then
+            if [ -z "$OUT_PATHS" ] || [ ! -r /run/secrets/cachix ]; then
               exit 0
             fi
+
+            CACHIX_AUTH_TOKEN="$(< /run/secrets/cachix)"
+            export CACHIX_AUTH_TOKEN
 
             for path in $OUT_PATHS; do
               ${pkgs.cachix}/bin/cachix push neonvoidx "$path"
