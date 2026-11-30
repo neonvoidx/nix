@@ -30,6 +30,7 @@
             };
             autoZipper.enable = true;
             betterRoleDot.enable = true;
+            betterYouTubeEmbeds.enable = true;
             bypassPinPrompt.enable = true;
             clearUrls.enable = true;
             copyUserUrls.enable = true;
@@ -43,7 +44,6 @@
             # };
             favoriteEmojiFirst.enable = true;
             fixCodeblockGap.enable = true;
-            fixYoutubeEmbeds.enable = true;
             fullSearchContext.enable = true;
             gameActivityToggle.enable = true;
             gifPaste.enable = true;

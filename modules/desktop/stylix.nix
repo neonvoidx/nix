@@ -7,6 +7,10 @@
         imports = [ inputs.stylix.nixosModules.stylix ];
         stylix = {
           enable = true;
+          # TODO: Remove this override once upstream Stylix declares 27.05.
+          # Stylix still declares 26.11 while NixOS/Home Manager report 27.05.
+          # https://github.com/nix-community/stylix/blob/master/stylix/release.nix
+          enableReleaseChecks = false;
           polarity = "dark";
 
           targets = {
