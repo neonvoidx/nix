@@ -389,11 +389,11 @@
 
                 # Focus a running application (lookup via Umbriel IPC)
                 "Mod+D" =
-                  norepeat "spawn ${config.xdg.configHome}/umbriel/scripts/focus-app.sh app discord '^Discord Popout$'";
+                  norepeat "spawn ${config.home.homeDirectory}/scripts/focus-app.sh app discord '^Discord Popout$'";
                 # Steam and Thunderbird live in named scratchpads
                 "Mod+S" = norepeat "scratchpad-toggle steam";
                 "Mod+T" = norepeat "scratchpad-toggle thunderbird";
-                "Mod+G" = norepeat "spawn ${config.xdg.configHome}/umbriel/scripts/focus-app.sh game";
+                "Mod+G" = norepeat "spawn ${config.home.homeDirectory}/scripts/focus-app.sh game";
 
                 # Windows
                 "Mod+Q" = norepeat "window-close";
@@ -1059,15 +1059,15 @@
           };
 
           # --------------------------------------------------------------------------
-          # Resume hook — restart the umbriel portal after suspend so screen
-          # sharing still works (portals can drop their D-Bus / PipeWire
-          # connections while the user slice is frozen during sleep).
+          # Refresh the Umbriel portal only when its session starts. The user
+          # sleep.target does not follow the system's suspend/resume cycle.
           # --------------------------------------------------------------------------
 
           systemd.user.services."restart-umbriel-portal-after-resume" = {
             Unit = {
-              Description = "Restart xdg-desktop-portal-umbriel after resume";
-              After = [ "graphical-session.target" ];
+              Description = "Refresh xdg-desktop-portal-umbriel for the Umbriel session";
+              After = [ "umbriel-session.target" ];
+              PartOf = [ "umbriel-session.target" ];
             };
             Service = {
               Type = "oneshot";
@@ -1076,8 +1076,7 @@
             };
             Install = {
               WantedBy = [
-                "graphical-session.target"
-                "sleep.target"
+                "umbriel-session.target"
               ];
             };
           };

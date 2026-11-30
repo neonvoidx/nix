@@ -1,20 +1,11 @@
 #!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/compositor.sh"
 
-DM="${XDG_CURRENT_DESKTOP}"
-
-if [[ $# -ne 1 ]]; then
-  echo "Usage: $0 [1|0]"
+if [[ $# -ne 1 || ! "$1" =~ ^[01]$ ]]; then
+  echo "Usage: $0 [1|0]" >&2
   exit 1
 fi
 
-ARG="$1"
-
-if [[ "$DM" == "Umbriel" ]] || \
-       [[ -n "${UMBRIEL_SOCKET:-}" ]] || \
-       [[ -S "${XDG_RUNTIME_DIR:-}/umbriel-${WAYLAND_DISPLAY:-}.sock" ]]; then
-  echo "Umbriel detected"
-  bash ~/.config/umbriel/scripts/screen-toggle.sh "$ARG"
-else
-  echo "Unknown display manager/compositor"
-  exit 1
-fi
+compositor="$(current_compositor)"
+exec bash "$(compositor_script "$compositor" screen-toggle.sh)" "$1"

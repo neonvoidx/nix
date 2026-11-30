@@ -40,6 +40,7 @@
       den.aspects.firefox
       den.aspects.gtk
       den.aspects.umbriel
+      den.aspects.hyprland
       den.aspects.xembsni
 
       # Services (user-level)

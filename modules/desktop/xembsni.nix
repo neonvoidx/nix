@@ -8,8 +8,8 @@
       systemd.user.services.xembsni = {
         Unit = {
           Description = "XEmbed to StatusNotifierItem tray bridge";
-          PartOf = [ "umbriel-session.target" ];
-          After = [ "umbriel-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+          After = [ "graphical-session.target" ];
         };
         Service = {
           Type = "simple";
@@ -18,7 +18,10 @@
           RestartSec = 2;
           Environment = "RUST_LOG=info";
         };
-        Install.WantedBy = [ "umbriel-session.target" ];
+        Install.WantedBy = [
+          "umbriel-session.target"
+          "hyprland-session.target"
+        ];
       };
     };
 }

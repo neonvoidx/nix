@@ -339,6 +339,7 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
       den.aspects.firefox
       den.aspects.gtk
       den.aspects.umbriel
+      den.aspects.hyprland
       den.aspects.xembsni
 
       # Services (user-level)
@@ -439,7 +440,7 @@ NeonMono is a local package defined in `modules/nix/overlays.nix`, sourced from
 ## Conventions
 
 `modules/desktop/xembsni.nix` owns the XEmbed-to-StatusNotifierItem tray bridge
-package and its Umbriel-session user service. The shared user aspect includes
+package and its user service for both Umbriel and Hyprland sessions. The shared user aspect includes
 it on both hosts; it is independent of WoW and the gaming bundle. Its package
 definition remains in `modules/nix/overlays.nix`.
 
@@ -472,7 +473,7 @@ definition remains in `modules/nix/overlays.nix`.
 
 `modules/desktop/noctalia/umbriel.nix` uses the scrolling layout and dynamic workspaces on every output. The strip is perpendicular to `workspace_axis`: rotated portrait outputs use `"horizontal"`, making a top-to-bottom strip; landscape outputs use `"vertical"`, making a left-to-right strip. New columns use 90% of the viewport, with 50/90/100% size presets. Game rules retain fullscreen behavior but no longer place applications on static workspaces.
 
-All workspaces are dynamic and output-local. When a `host.monitors.portrait` output exists, a global window rule routes applications to the main output; only Discord and Pear override it to portrait dynamic workspace 1 in distinct named scrolling lanes with 75%/25% opening extents, while Discord popouts target secondary. `wait-for-discord-and-move.sh` is a session-long window listener that arranges a new Discord/Pear pair once, preventing its own focus/geometry IPC events from causing a feedback loop; it takes focus only to correct an out-of-order pair. Underfull-strip centering is enabled globally so a lone window rests mid-output. Focus centering uses `"on_overflow"` globally, with a workspace-specific `"never"` override on portrait workspace 1 to keep Discord/Pear flush with the top edge. Umbriel uses dynamic workspaces; `focus-app.sh` provides application focus bindings, and `assets/scripts/toggle-monitor.sh` calls the Umbriel screen-toggle helper, using `UMBRIEL_PRIMARY_OUT` for its output toggle.
+All workspaces are dynamic and output-local. When a `host.monitors.portrait` output exists, a global window rule routes applications to the main output; only Discord and Pear override it to portrait dynamic workspace 1 in distinct named scrolling lanes with 75%/25% opening extents, while Discord popouts target secondary. `wait-for-discord-and-move.sh` is a session-long window listener that arranges a new Discord/Pear pair once, preventing its own focus/geometry IPC events from causing a feedback loop; it takes focus only to correct an out-of-order pair. Underfull-strip centering is enabled globally so a lone window rests mid-output. Focus centering uses `"on_overflow"` globally, with a workspace-specific `"never"` override on portrait workspace 1 to keep Discord/Pear flush with the top edge. Umbriel uses dynamic workspaces; the shared `assets/scripts/focus-app.sh` dispatches to the active compositor's application/game focus helper. Shared monitor-toggle and logout commands also detect the current compositor, preferring `XDG_CURRENT_DESKTOP` over stale socket environment. Monitor helpers use `UMBRIEL_PRIMARY_OUT` or `HYPRLAND_PRIMARY_OUT`/`HYPRLAND_SECONDARY_OUT`/`HYPRLAND_PORTRAIT_OUT`. Both compositor directories provide `focus-app.sh`, `screen-toggle.sh`, and a session-long Discord/Spotify pairing listener; Hyprland keeps numbered app workspace 13 and its master layout. Pairing reacts once per new pair and preserves focus, without feedback from its own focus/geometry events.
 
 Keybinds: Mod+1–0 select local positions 1–10 and Mod+Shift+1–0 send the window there. Mod+S/T toggle the Steam/Thunderbird scratchpads; Mod+G/D focus an open game/Discord window. Mod+H/J/K/L and the matching arrows use `window-focus-or-output-*`. Mod+Shift+H/L and matching left/right arrows use `window-move-or-output-*`; Mod+Shift+J/K and matching up/down arrows use `window-move-or-workspace-*`, sending a window to the next/previous dynamic workspace at the vertical edge. Mod+Home/End and Mod+Shift+Home/End walk dynamic workspaces and send windows there; Mod+Grave focuses the last workspace. Mod+=/- resize primary extent by 5%, Mod+R cycles 50/90/100%, Mod+C centers the focused scrolling column, and Mod+Shift+Space toggles floating. Mod+wheel switches workspaces. Toggles, launches, screenshots, close/quit/lock, direct workspace selection and sending, centering, Alt+Tab, size cycling, and track changes run once per press via the local `norepeat` helper (`repeat = false`); directional focus/movement, incremental resizing, volume, brightness, and normal typing retain repeat.
 

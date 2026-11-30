@@ -909,8 +909,10 @@
                     variant = "primary";
                   }
                   {
-                    action = "command";
-                    command = "umbriel msg session-quit skip-confirmation";
+                    action = "logout";
+                    # Override Noctalia's built-in compositor exit so Hyprland
+                    # uses hyprshutdown, while preserving logout hooks/aliases.
+                    command = "${homeDir}/scripts/logout-session.sh";
                     enabled = true;
                     glyph = "logout";
                     label = "Logout";

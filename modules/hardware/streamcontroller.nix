@@ -8,10 +8,10 @@
           Unit = {
             Description = "StreamController";
             After = [
-              "umbriel-session.target"
+              "graphical-session.target"
             ];
             PartOf = [
-              "umbriel-session.target"
+              "graphical-session.target"
             ];
           };
           Service = {
@@ -21,7 +21,7 @@
           };
           Install = {
             WantedBy = [
-              "umbriel-session.target"
+              "graphical-session.target"
             ];
           };
         };
