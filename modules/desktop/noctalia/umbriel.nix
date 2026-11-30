@@ -593,6 +593,12 @@
                   };
                 }
 
+                # Luciole opens at half width in the scrolling layout.
+                {
+                  match.app_id = "^dev.noctalia.luciole$";
+                  default_scrolling_extent = 0.5;
+                }
+
                 # Blender file browser
                 {
                   match = {
@@ -975,24 +981,32 @@
                   default_focused = true;
                 }
 
-                # Thunderbird reminders
-                {
-                  match = {
-                    app_id = "^thunderbird$";
-                    title = "^.*Reminder.*$";
-                  };
-                  default_floating = true;
-                  default_pinned = true;
-                  default_floating_size = {
-                    width = 0.2;
-                    height = 0.3;
-                  };
-                  default_position = {
-                    x = 10;
-                    y = 10;
-                    anchor = "bottom_right";
-                  };
-                }
+                # Thunderbird reminders: keep them off the gaming outputs and
+                # never let them take focus away from a game.
+                (
+                  {
+                    match = {
+                      app_id = "^thunderbird$";
+                      title = "^.*Reminder.*$";
+                    };
+                    default_floating = true;
+                    default_pinned = true;
+                    default_focused = false;
+                    focus_on_activate = false;
+                    default_floating_size = {
+                      width = 0.2;
+                      height = 0.3;
+                    };
+                    default_position = {
+                      x = 10;
+                      y = 10;
+                      anchor = "bottom_right";
+                    };
+                  }
+                  // lib.optionalAttrs (portraitName != "") {
+                    default_output = portraitName;
+                  }
+                )
 
                 # Kitty quick dropdown
                 {
