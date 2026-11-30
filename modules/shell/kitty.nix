@@ -82,7 +82,7 @@
           single_window_margin_width = 1;
           inactive_text_alpha = "1.0";
           single_window_padding_width = 0;
-          background_opacity = "0.8";
+          background_opacity = "0.9";
           hide_window_decorations = "titlebar-only";
           confirm_os_window_close = 0;
           background_blur = 20;

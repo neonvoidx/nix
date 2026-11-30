@@ -66,6 +66,7 @@
                 center = lib.optionals (!isLaptop) [
                   "cat"
                   "active_window"
+                  "hypr-submap"
                 ];
                 contact_shadow = true;
                 end = [
@@ -624,7 +625,7 @@
                       rotation = 0.0;
                       type = "login_box";
                       settings = {
-                        background_color = "surface_variant";
+                        background_color = "surface_container";
                         background_opacity = 0.88;
                         background_radius = 12.0;
                         center_password_text = false;
@@ -846,6 +847,8 @@
                   "nightwatch75/file-search"
                   "icefish/phone-connect"
                   "andrewdems/printers"
+                  "k4n4t4/hypr-submap"
+                  "kenn/keybind-cheatsheet"
                 ];
 
                 source = [
@@ -862,10 +865,14 @@
                 ];
               };
 
-              accessibility.ui_scale = 1.1000000089406967;
+              accessibility = {
+                font_scale = 1.0;
+                ui_scale = 1.0;
+              };
 
               shell = {
                 avatar_path = "${homeDir}/.face";
+                corner_radius_scale = 0.9000000134110451;
                 font_family = "NeonMono";
                 lang = "en";
                 clipboard_enabled = true;
@@ -953,6 +960,9 @@
                 builtin = "Eldritch";
                 mode = "dark";
                 source = "builtin";
+
+                # Render Luciole's colors.toml from the active palette.
+                templates.builtin_ids = [ "luciole" ];
               };
 
               wallpaper = {
@@ -1066,6 +1076,10 @@
                     scroll_up = "none";
                     scroll_down = "none";
                   };
+                };
+                hypr-submap = {
+                  hide_when_default = true;
+                  type = "k4n4t4/hypr-submap:hypr-submap";
                 };
                 input_volume = {
                   capsule = true;

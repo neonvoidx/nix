@@ -318,36 +318,57 @@
               end
 
               -- -----------------------------------------------------------------------
-              -- Application Binds
+              -- 1. Applications
               -- -----------------------------------------------------------------------
 
-              hl.bind(mod .. " + SHIFT + q", hl.dsp.exec_cmd("hyprshutdown"))
-              hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty"))
+              hl.bind(mod .. " + SHIFT + q", hl.dsp.exec_cmd("hyprshutdown"), { description = "Shutdown menu" })
+              hl.bind(mod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Terminal" })
               hl.bind(mod .. " + delete", function()
                 warp_cursor_to_center()
                 hl.dispatch(hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
-              end)
-              hl.bind(mod .. " + SHIFT + delete", hl.dsp.exec_cmd("noctalia msg session lock"))
+              end, { description = "Session menu" })
+              hl.bind(
+                mod .. " + SHIFT + delete",
+                hl.dsp.exec_cmd("noctalia msg session lock"),
+                { description = "Lock screen" }
+              )
               hl.bind(mod .. " + Space", function()
                 warp_cursor_to_center()
                 hl.dispatch(hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
-              end)
+              end, { description = "Application launcher" })
               hl.bind(mod .. " + v", function()
                 warp_cursor_to_center()
                 hl.dispatch(hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
-              end)
-              hl.bind(mod .. " + bracketright", hl.dsp.exec_cmd("noctalia msg wallpaper-random"))
-              hl.bind(mod .. " + b", hl.dsp.exec_cmd("firefox"))
-              hl.bind(mod .. " + SHIFT + b", hl.dsp.exec_cmd("firefox --private-window"))
-              hl.bind(mod .. " + e", hl.dsp.exec_cmd("luciole"))
-              hl.bind(mod .. " + o", hl.dsp.exec_cmd("obsidian"))
-              hl.bind(mod .. " + Prior", hl.dsp.exec_cmd("noctalia msg notification-dnd-toggle"))
+              end, { description = "Clipboard history" })
+              hl.bind(
+                mod .. " + bracketright",
+                hl.dsp.exec_cmd("noctalia msg wallpaper-random"),
+                { description = "Random wallpaper" }
+              )
+              hl.bind(mod .. " + b", hl.dsp.exec_cmd("firefox"), { description = "Firefox" })
+              hl.bind(
+                mod .. " + SHIFT + b",
+                hl.dsp.exec_cmd("firefox --private-window"),
+                { description = "Firefox private window" }
+              )
+              hl.bind(mod .. " + e", hl.dsp.exec_cmd("luciole"), { description = "File manager" })
+              hl.bind(mod .. " + o", hl.dsp.exec_cmd("obsidian"), { description = "Obsidian" })
+              hl.bind(
+                mod .. " + Prior",
+                hl.dsp.exec_cmd("noctalia msg notification-dnd-toggle"),
+                { description = "Toggle notification DND" }
+              )
+              hl.bind(
+                mod .. " + slash",
+                hl.dsp.exec_cmd("noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"),
+                { description = "Keybind cheatsheet" }
+              )
 
               -- -----------------------------------------------------------------------
-              -- Window Binds
+              -- 2. Windows
               -- -----------------------------------------------------------------------
 
-              hl.bind(mod .. " + q", hl.dsp.window.close())
+              hl.bind(mod .. " + q", hl.dsp.window.close(), { description = "Close window" })
               hl.bind(mod .. " + SHIFT + Space", function()
                 local window = hl.get_active_window()
                 if not window then return end
@@ -373,14 +394,14 @@
                   hl.dispatch(hl.dsp.window.resize({ x = size.x, y = max_height, window = window }))
                 end
                 hl.dispatch(hl.dsp.window.center({ window = window }))
-              end)
-              hl.bind(mod .. " + f", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-              hl.bind(mod .. " + SHIFT + f", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-              hl.bind(mod .. " + c", hl.dsp.window.center())
-              hl.bind("ALT + TAB", hl.dsp.focus({ workspace = "previous" }))
+              end, { description = "Toggle floating" })
+              hl.bind(mod .. " + f", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Toggle maximize" })
+              hl.bind(mod .. " + SHIFT + f", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Toggle fullscreen" })
+              hl.bind(mod .. " + c", hl.dsp.window.center(), { description = "Center window" })
+              hl.bind("ALT + TAB", hl.dsp.focus({ workspace = "previous" }), { description = "Focus previous workspace" })
               hl.bind(mod .. " + TAB", function()
                 hl.plugin.hyprexpo.expo("toggle all")
-              end)
+              end, { description = "Workspace overview" })
 
               hl.config({
                 plugin = {
@@ -418,16 +439,20 @@
                 },
               })
 
+              -- -----------------------------------------------------------------------
+              -- 3. Workspace Overview
+              -- -----------------------------------------------------------------------
+
               hl.define_submap("hyprexpo", function()
                 hl.bind(mod .. " + TAB", function()
                   hl.plugin.hyprexpo.expo("toggle all")
-                end)
+                end, { description = "Workspace overview" })
                 hl.bind("escape", function()
                   hl.plugin.hyprexpo.expo("cancel")
-                end)
+                end, { description = "Close workspace overview" })
                 hl.bind("return", function()
                   hl.plugin.hyprexpo.kb_confirm()
-                end)
+                end, { description = "Confirm overview selection" })
                 -- Native workspace focus also reaches other monitors' overviews.
                 local function select_workspace(workspace)
                   hl.plugin.hyprexpo.expo("cancel")
@@ -436,12 +461,12 @@
                 for workspace = 1, 10 do
                   hl.bind(tostring(workspace % 10), function()
                     select_workspace(workspace)
-                  end)
+                  end, { description = "Select workspace " .. workspace })
                 end
                 for key, workspace in pairs({ s = 10, g = 11, t = 12, d = 13 }) do
                   hl.bind(key, function()
                     select_workspace(workspace)
-                  end)
+                  end, { description = "Select workspace " .. workspace })
                 end
                 for key, direction in pairs({
                   h = "left",
@@ -455,9 +480,13 @@
                 }) do
                   hl.bind(key, function()
                     hl.plugin.hyprexpo.kb_focus(direction)
-                  end, { repeating = true })
+                  end, { repeating = true, description = "Focus overview " .. direction })
                 end
               end)
+
+              -- -----------------------------------------------------------------------
+              -- 4. Focus And Layout
+              -- -----------------------------------------------------------------------
 
               for key, direction in pairs({
                 h = "left",
@@ -465,21 +494,21 @@
                 k = "up",
                 l = "right",
               }) do
-                hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = direction }), { repeating = true })
-                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { repeating = true })
+                hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = direction }), { description = "Focus window " .. direction, repeating = true })
+                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Move focused window " .. direction, repeating = true })
               end
 
               -- Arrow keys focus monitors directly; Shift+arrows still move windows.
               for key, direction in pairs({ Left = "left", Right = "right", Up = "up", Down = "down" }) do
-                hl.bind(mod .. " + " .. key, hl.dsp.focus({ monitor = direction:sub(1, 1) }), { repeating = true })
-                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { repeating = true })
+                hl.bind(mod .. " + " .. key, hl.dsp.focus({ monitor = direction:sub(1, 1) }), { description = "Focus monitor " .. direction, repeating = true })
+                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Move focused window to monitor " .. direction, repeating = true })
               end
 
-              hl.bind(mod .. " + m", hl.dsp.layout("swapwithmaster"))
-              hl.bind(mod .. " + i", hl.dsp.layout("addmaster"))
-              hl.bind(mod .. " + r", hl.dsp.submap("resize"))
-              hl.bind(mod .. " + equal", hl.dsp.layout("mfact +0.05"), { repeating = true })
-              hl.bind(mod .. " + minus", hl.dsp.layout("mfact -0.05"), { repeating = true })
+              hl.bind(mod .. " + m", hl.dsp.layout("swapwithmaster"), { description = "Swap with master" })
+              hl.bind(mod .. " + i", hl.dsp.layout("addmaster"), { description = "Add master" })
+              hl.bind(mod .. " + r", hl.dsp.submap("resize"), { description = "Resize mode" })
+              hl.bind(mod .. " + equal", hl.dsp.layout("mfact +0.05"), { description = "Grow master", repeating = true })
+              hl.bind(mod .. " + minus", hl.dsp.layout("mfact -0.05"), { description = "Shrink master", repeating = true })
               hl.bind(mod .. " + mouse:272", function()
                 local w = hl.get_active_window()
                 if w then
@@ -489,17 +518,17 @@
                   end
                   hl.dispatch(hl.dsp.window.drag())
                 end
-              end, { mouse = true })
-              hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+              end, { mouse = true, description = "Move window with mouse" })
+              hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window with mouse" })
 
               -- -----------------------------------------------------------------------
-              -- Workspace Binds
+              -- 5. Workspaces
               -- -----------------------------------------------------------------------
 
               for workspace = 1, 10 do
                 local key = tostring(workspace % 10)
-                hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = tostring(workspace) }))
-                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }))
+                hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = tostring(workspace) }), { description = "Focus workspace " .. workspace })
+                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }), { description = "Move window to workspace " .. workspace })
               end
               hl.bind(mod .. " + d", function()
                 local wins = hl.get_windows({ class = "discord" })
@@ -512,62 +541,63 @@
                   end
                 end
                 hl.dispatch(hl.dsp.focus({ workspace = "13" }))
-              end)
-              hl.bind(mod .. " + s", hl.dsp.focus({ workspace = "10" }))
-              hl.bind(mod .. " + g", hl.dsp.focus({ workspace = "11" }))
-              hl.bind(mod .. " + t", hl.dsp.focus({ workspace = "12" }))
+              end, { description = "Discord" })
+              hl.bind(mod .. " + s", hl.dsp.focus({ workspace = "10" }), { description = "Steam workspace" })
+              hl.bind(mod .. " + g", hl.dsp.focus({ workspace = "11" }), { description = "Games workspace" })
+              hl.bind(mod .. " + t", hl.dsp.focus({ workspace = "12" }), { description = "Thunderbird workspace" })
 
-              hl.bind(mod .. " + SHIFT + d", hl.dsp.window.move({ workspace = 13 }))
-              hl.bind(mod .. " + SHIFT + s", hl.dsp.window.move({ workspace = 10 }))
-              hl.bind(mod .. " + SHIFT + g", hl.dsp.window.move({ workspace = 11 }))
-              hl.bind(mod .. " + SHIFT + t", hl.dsp.window.move({ workspace = 12 }))
-              hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-              hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+              hl.bind(mod .. " + SHIFT + d", hl.dsp.window.move({ workspace = 13 }), { description = "Move window to Discord" })
+              hl.bind(mod .. " + SHIFT + s", hl.dsp.window.move({ workspace = 10 }), { description = "Move window to Steam workspace" })
+              hl.bind(mod .. " + SHIFT + g", hl.dsp.window.move({ workspace = 11 }), { description = "Move window to Games workspace" })
+              hl.bind(mod .. " + SHIFT + t", hl.dsp.window.move({ workspace = 12 }), { description = "Move window to Thunderbird workspace" })
+              hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
+              hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 
               -- -----------------------------------------------------------------------
-              -- Media And Screenshot Binds
+              -- 6. Media And Screenshots
               -- -----------------------------------------------------------------------
 
               hl.bind(
                 "Print",
-                hl.dsp.exec_cmd("noctalia msg screenshot-region --freeze-screen --no-annotate --copy-to-clipboard --no-save-to-file")
+                hl.dsp.exec_cmd("noctalia msg screenshot-region --freeze-screen --no-annotate --copy-to-clipboard --no-save-to-file"),
+                { description = "Screenshot region" }
               )
-              hl.bind("SHIFT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-annotate"))
-              hl.bind("CTRL + Print", hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen all"))
-              hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
-              hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true })
-              hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+              hl.bind("SHIFT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-annotate"), { description = "Screenshot annotate" })
+              hl.bind("CTRL + Print", hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen all"), { description = "Screenshot all displays" })
+              hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { description = "Volume up", repeating = true })
+              hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { description = "Volume down", repeating = true })
+              hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Mute audio" })
               hl.bind(
                 "CTRL + XF86AudioRaiseVolume",
                 hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+"),
-                { repeating = true }
+                { description = "Microphone volume up", repeating = true }
               )
               hl.bind(
                 "CTRL + XF86AudioLowerVolume",
                 hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"),
-                { repeating = true }
+                { description = "Microphone volume down", repeating = true }
               )
-              hl.bind("CTRL + XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
-              hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"))
-              hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
-              hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
-              hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"), { repeating = true })
-              hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { repeating = true })
+              hl.bind("CTRL + XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { description = "Mute microphone" })
+              hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Play or pause" })
+              hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { description = "Previous track" })
+              hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { description = "Next track" })
+              hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"), { description = "Brightness up", repeating = true })
+              hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { description = "Brightness down", repeating = true })
 
               -- -----------------------------------------------------------------------
-              -- Resize Submap
+              -- 7. Resize Mode
               -- -----------------------------------------------------------------------
 
               hl.define_submap("resize", function()
-                hl.bind("escape", hl.dsp.submap("reset"))
-                hl.bind("right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { repeating = true })
-                hl.bind("left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true })
-                hl.bind("up", hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })
-                hl.bind("down", hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true })
-                hl.bind("l", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { repeating = true })
-                hl.bind("h", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true })
-                hl.bind("k", hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })
-                hl.bind("j", hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true })
+                hl.bind("escape", hl.dsp.submap("reset"), { description = "Exit resize mode" })
+                hl.bind("right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { description = "Resize right", repeating = true })
+                hl.bind("left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { description = "Resize left", repeating = true })
+                hl.bind("up", hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { description = "Resize up", repeating = true })
+                hl.bind("down", hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { description = "Resize down", repeating = true })
+                hl.bind("l", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { description = "Resize right", repeating = true })
+                hl.bind("h", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { description = "Resize left", repeating = true })
+                hl.bind("k", hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { description = "Resize up", repeating = true })
+                hl.bind("j", hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { description = "Resize down", repeating = true })
               end)
 
               -- -----------------------------------------------------------------------
