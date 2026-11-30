@@ -16,7 +16,6 @@
           pkgs,
           lib,
           config,
-          osConfig,
           ...
         }:
         let
@@ -164,9 +163,8 @@
                   "noctalia"
                   "firefox"
                   "spotify"
+                  "thunderbird"
                 ]
-                ++ lib.optional osConfig.programs.steam.enable "steam"
-                ++ [ "thunderbird" ]
                 ++ lib.optionals (portraitName != "") [
                   "UMBRIEL_PORTRAIT_OUT=${portraitName} ${config.xdg.configHome}/umbriel/scripts/wait-for-discord-and-move.sh"
                 ];

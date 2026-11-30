@@ -25,7 +25,6 @@
           pkgs,
           lib,
           config,
-          osConfig,
           ...
         }:
         let
@@ -157,6 +156,18 @@
             package = null;
             portalPackage = null;
             plugins = [ hyprexpo ];
+            # StreamController and other session services need the current outputs.
+            systemd.variables = [
+              "DISPLAY"
+              "HYPRLAND_INSTANCE_SIGNATURE"
+              "WAYLAND_DISPLAY"
+              "XDG_CURRENT_DESKTOP"
+              "XDG_SESSION_TYPE"
+              "XDG_SESSION_DESKTOP"
+              "HYPRLAND_PRIMARY_OUT"
+              "HYPRLAND_SECONDARY_OUT"
+              "HYPRLAND_PORTRAIT_OUT"
+            ];
 
             configType = "lua";
             extraConfig = /* lua */ ''
@@ -269,6 +280,7 @@
               -- Workspace Rules
               -- -----------------------------------------------------------------------
 
+              -- Keep numeric IDs stable for bindings, saved state, and monitor scripts.
               if multi_monitor then
                 hl.workspace_rule({ workspace = "1", monitor = default_monitor, default = true })
                 hl.workspace_rule({ workspace = "2", monitor = secondary_monitor, default = true })
@@ -279,16 +291,17 @@
                 hl.workspace_rule({ workspace = "7", monitor = default_monitor })
                 hl.workspace_rule({ workspace = "8", monitor = default_monitor })
                 hl.workspace_rule({ workspace = "9", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "10", monitor = default_monitor })
+                hl.workspace_rule({ workspace = "10", default_name = "Steam", monitor = default_monitor })
                 hl.workspace_rule({
                   workspace = "11",
+                  default_name = "Gaming",
                   monitor = default_monitor,
                   no_rounding = true,
                   decorate = false,
                   no_border = true,
                   no_shadow = true,
                 })
-                hl.workspace_rule({ workspace = "12", monitor = secondary_monitor })
+                hl.workspace_rule({ workspace = "12", default_name = "Email", monitor = secondary_monitor })
                 hl.workspace_rule({
                   workspace = "13",
                   monitor = (portrait_monitor ~= "" and portrait_monitor or default_monitor),
@@ -296,6 +309,10 @@
                   layout = "master",
                   layout_opts = { orientation = "top" },
                 })
+              else
+                hl.workspace_rule({ workspace = "10", default_name = "Steam" })
+                hl.workspace_rule({ workspace = "11", default_name = "Gaming" })
+                hl.workspace_rule({ workspace = "12", default_name = "Email" })
               end
 
               -- -----------------------------------------------------------------------
@@ -346,16 +363,17 @@
                   hyprexpo = {
                     overview_mode = "grid",
                     columns = 4,
-                    dynamic_grid = 0,
-                    skip_empty = 0,
-                    max_workspace = 13,
+                    dynamic_grid = 1,
+                    fill_gaps = 0,
+                    skip_empty = 1,
+                    show_workspace_names = 1,
                     workspace_method = "center current",
                     gaps_in = 12,
                     gaps_out = 12,
                     tile_rounding = 8,
                     bg_col = "rgb(212337)",
                     label_enable = 1,
-                    label_text_mode = "id",
+                    label_text_mode = "token",
                     show_workspace_numbers = 1,
                     border_width = 3,
                     border_color = "rgb(a48cf2)",
@@ -365,7 +383,7 @@
                     keynav_enable = 1,
                     keynav_wrap_h = 0,
                     keynav_wrap_v = 0,
-                    number_key_mode = "passthrough",
+                    number_key_mode = "workspace",
                   },
                 },
               })
@@ -393,11 +411,6 @@
                   hl.bind(key, function()
                     hl.plugin.hyprexpo.kb_focus(direction)
                   end, { repeating = true })
-                end
-                for workspace = 1, 10 do
-                  hl.bind(tostring(workspace % 10), function()
-                    hl.plugin.hyprexpo.kb_selectn(workspace)
-                  end)
                 end
               end)
 
@@ -884,52 +897,52 @@
               hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
               -- ## Springs
-              local spring = { type = "spring", mass = 1, stiffness = 71.2633 }
-              spring.damping = 15.8273644
+              -- A firmer, nearly critically damped spring settles quickly with little bounce.
+              local spring = { type = "spring", mass = 1, stiffness = 160, damping = 24 }
               hl.curve("easy", spring)
 
-              -- Animations
-              hl.animation({ leaf = "global", enabled = true, speed = 5, bezier = "default" })
-              hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+              -- Transition durations are in deciseconds: 1 = 100 ms.
+              hl.animation({ leaf = "global", enabled = true, speed = 3, bezier = "default" })
+              hl.animation({ leaf = "border", enabled = true, speed = 2, bezier = "easeOutQuint" })
               -- The desktop keeps its animated border; avoid continuous redraw on battery.
               if not is_laptop then
                 hl.animation({ leaf = "borderangle", enabled = true, speed = 100, bezier = "linear", style = "loop" })
               end
 
               -- ## Windows
-              hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
-              hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
-              hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
-              hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-              hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
-              hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
+              hl.animation({ leaf = "windows", enabled = true, speed = 3, spring = "easy" })
+              hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.6, spring = "easy", style = "popin 87%" })
+              hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.2, bezier = "linear", style = "popin 87%" })
+              hl.animation({ leaf = "fade", enabled = true, speed = 1.8, bezier = "quick" })
+              hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.2, bezier = "almostLinear" })
+              hl.animation({ leaf = "fadeOut", enabled = true, speed = 1, bezier = "almostLinear" })
 
               -- ## Layers
-              hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-              hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
-              hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-              hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-              hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
+              hl.animation({ leaf = "layers", enabled = true, speed = 2.5, bezier = "easeOutQuint" })
+              hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.2, bezier = "almostLinear" })
+              hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1, bezier = "almostLinear" })
+              hl.animation({ leaf = "layersIn", enabled = true, speed = 2.5, bezier = "easeOutQuint", style = "fade" })
+              hl.animation({ leaf = "layersOut", enabled = true, speed = 1.2, bezier = "linear", style = "fade" })
 
               -- ## Workspaces
-              hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "easeInOutQuint", style = "slide" })
+              hl.animation({ leaf = "workspaces", enabled = true, speed = 1.8, bezier = "easeInOutQuint", style = "slide" })
               hl.animation({
                 leaf = "workspacesIn",
                 enabled = true,
-                speed = 2.5,
+                speed = 1.8,
                 bezier = "easeInOutQuint",
                 style = "slide",
               })
               hl.animation({
                 leaf = "workspacesOut",
                 enabled = true,
-                speed = 2.5,
+                speed = 1.8,
                 bezier = "easeInOutQuint",
                 style = "slide",
               })
 
               -- ## Zoom
-              hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3.5, bezier = "quick" })
+              hl.animation({ leaf = "zoomFactor", enabled = true, speed = 2.2, bezier = "quick" })
 
               -- -----------------------------------------------------------------------
               -- Event Hooks
@@ -991,12 +1004,9 @@
                 if multi_monitor then
                   hl.exec_cmd("xrandr --output " .. default_monitor .. " --primary")
                 end
-                -- Match Umbriel's application startup list; retain numbered app workspaces.
+                -- Steam is started by its session service after environment import.
                 hl.exec_cmd("firefox", { workspace = "2 silent" })
                 hl.exec_cmd("spotify", { workspace = multi_monitor and "13 silent" or "12 silent" })
-                ${lib.optionalString osConfig.programs.steam.enable ''
-                  hl.exec_cmd("steam", { workspace = "10 silent" })
-                ''}
                 hl.exec_cmd("thunderbird", { workspace = "12 silent" })
               end)
             '';

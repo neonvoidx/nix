@@ -35,6 +35,28 @@
       homeManager =
         { pkgs, ... }:
         {
+          # Start only after the active compositor publishes its display environment.
+          # Stop the whole Steam process group when leaving either compositor.
+          systemd.user.services.steam = {
+            Unit = {
+              Description = "Steam client";
+              After = [ "graphical-session.target" ];
+              PartOf = [
+                "umbriel-session.target"
+                "hyprland-session.target"
+              ];
+            };
+            Service = {
+              ExecStart = "${pkgs.steam}/bin/steam";
+              Restart = "on-failure";
+              RestartSec = 3;
+            };
+            Install.WantedBy = [
+              "umbriel-session.target"
+              "hyprland-session.target"
+            ];
+          };
+
           home.packages = with pkgs; [
             steam
             gamescope

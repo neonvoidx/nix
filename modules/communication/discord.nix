@@ -96,7 +96,10 @@
           After = [
             "graphical-session.target"
           ];
-          PartOf = [ "graphical-session.target" ];
+          PartOf = [
+            "umbriel-session.target"
+            "hyprland-session.target"
+          ];
         };
         Service = {
           ExecStart = "${config.programs.nixcord.finalPackage.discord}/bin/discord";
@@ -108,7 +111,10 @@
           RestartSec = 3;
         };
         Install = {
-          WantedBy = [ "graphical-session.target" ];
+          WantedBy = [
+            "umbriel-session.target"
+            "hyprland-session.target"
+          ];
         };
       };
     };

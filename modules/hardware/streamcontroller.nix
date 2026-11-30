@@ -10,7 +10,8 @@
               "graphical-session.target"
             ];
             PartOf = [
-              "graphical-session.target"
+              "umbriel-session.target"
+              "hyprland-session.target"
             ];
           };
           Service = {
@@ -20,7 +21,8 @@
           };
           Install = {
             WantedBy = [
-              "graphical-session.target"
+              "umbriel-session.target"
+              "hyprland-session.target"
             ];
           };
         };

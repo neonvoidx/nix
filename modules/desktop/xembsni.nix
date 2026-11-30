@@ -7,7 +7,10 @@
       systemd.user.services.xembsni = {
         Unit = {
           Description = "XEmbed to StatusNotifierItem tray bridge";
-          PartOf = [ "graphical-session.target" ];
+          PartOf = [
+            "umbriel-session.target"
+            "hyprland-session.target"
+          ];
           After = [ "graphical-session.target" ];
         };
         Service = {

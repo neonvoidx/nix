@@ -3,9 +3,11 @@
 # environment inherited from a previous compositor session.
 
 current_compositor() {
-  case ":${XDG_CURRENT_DESKTOP:-}:" in
-    *:Hyprland:*) printf '%s\n' hypr ;;
-    *:Umbriel:*) printf '%s\n' umbriel ;;
+  local desktop
+  desktop="$(printf '%s' "${XDG_CURRENT_DESKTOP:-}" | tr '[:upper:]' '[:lower:]')"
+  case ":$desktop:" in
+    *:hyprland:*) printf '%s\n' hypr ;;
+    *:umbriel:*) printf '%s\n' umbriel ;;
     ::)
       local runtime="${XDG_RUNTIME_DIR:-/run/user/$UID}" hypr_socket umbriel_socket
       hypr_socket="$runtime/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/.socket.sock"

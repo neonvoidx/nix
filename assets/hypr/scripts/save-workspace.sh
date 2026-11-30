@@ -21,8 +21,10 @@ while true; do
 
   socat -u UNIX-CONNECT:"$SOCK" - 2>/dev/null | while IFS= read -r line; do
     case "$line" in
-      "workspace>>"*)
-        printf '%s' "${line#workspace>>}" > "$WORKSPACE_FILE"
+      "workspacev2>>"*)
+        # Names such as Steam/Gaming/Email are labels; persist the stable ID.
+        workspace_info="${line#workspacev2>>}"
+        printf '%s' "${workspace_info%%,*}" > "$WORKSPACE_FILE"
         ;;
       "activewindowv2>>"*)
         window_info="${line#activewindowv2>>}"
