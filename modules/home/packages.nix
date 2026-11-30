@@ -31,6 +31,7 @@
         obsidian
         oculante
         pinta
+        plezy
         prusa-slicer
         rfc-reader
         seahorse
