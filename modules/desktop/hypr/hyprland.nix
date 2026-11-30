@@ -843,7 +843,7 @@
                     passes = 1,
                     new_optimizations = true,
                     ignore_opacity = true,
-                    xray = true,
+                    xray = false,
                   },
                   shadow = {
                     enabled = true,
