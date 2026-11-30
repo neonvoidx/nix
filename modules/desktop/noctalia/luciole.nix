@@ -30,7 +30,7 @@
         programs.luciole = {
           enable = true;
           settings.browser = {
-            background_opacity = 0.7;
+            background_opacity = 0.8;
             grid_icon_size = 256;
             show_hidden = true;
             show_size_caption = true;
