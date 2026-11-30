@@ -679,6 +679,8 @@
                 fullscreen = true,
                 no_blur = true,
                 no_shadow = true,
+                no_glow=true;
+                no_wobble=true;
               })
               hl.window_rule({
                 name = "steampopup",
@@ -909,7 +911,7 @@
                   min_refresh_rate = 60,
                   enable_hyprcursor = true,
                   warp_on_change_workspace = 1,
-
+                  warp_on_monitor_change = 1,
                   no_hardware_cursors = 1,
                 },
               })
