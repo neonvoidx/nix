@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.zsh = {
     nixos = {
@@ -120,16 +119,6 @@
                 find . -name "$1" -exec rm -rf {} \;
               '';
 
-            y = # bash
-              ''
-                local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-                yazi "$@" --cwd-file="$tmp"
-                if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-                  builtin cd -- "$cwd"
-                fi
-                rm -f -- "$tmp"
-              '';
-
             kk =
               lib.mkIf config.programs.kitty.enable # bash
                 ''
@@ -138,11 +127,11 @@
 
             reload-ssh = # bash
               ''
-                ssh-add -e /usr/local/lib/opensc-pkcs11.so >> /dev/null
+                ssh-add -e ${pkgs.opensc}/lib/opensc-pkcs11.so >> /dev/null
                 if [ $? -gt 0 ]; then
                   echo "Failed to remove previous card"
                 fi
-                ssh-add -s /usr/local/lib/opensc-pkcs11.so
+                ssh-add -s ${pkgs.opensc}/lib/opensc-pkcs11.so
               '';
 
             timezsh = # bash

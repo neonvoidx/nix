@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.gnome-keyring = {
     nixos = {

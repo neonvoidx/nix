@@ -1,8 +1,8 @@
-{ den, lib, ... }:
+{ lib, ... }:
 {
   den.aspects.fastfetch = { user, ... }: {
     homeManager =
-      { pkgs, config, ... }:
+      _:
       let
         esc = builtins.fromJSON ''"\u001b"'';
       in

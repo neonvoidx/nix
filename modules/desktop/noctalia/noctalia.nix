@@ -1,5 +1,4 @@
 {
-  den,
   lib,
   inputs,
   ...
@@ -9,7 +8,7 @@
     { host, user, ... }:
     {
       nixos =
-        { pkgs, config, ... }:
+        { config, ... }:
         {
           environment.variables.QS_ICON_THEME = config.stylix.icons.${config.stylix.polarity};
           services.upower.enable = host.isLaptop or false;
@@ -818,22 +817,25 @@
                 kinds.media = false;
               };
 
-              plugin_settings."icefish/phone-connect" = {
-                battery_display = "percent";
-                show_device_name = true;
-              };
+              plugin_settings = {
+                "icefish/phone-connect" = {
+                  battery_display = "percent";
+                  show_device_name = true;
+                };
 
-              plugin_settings."kenn/keybind-cheatsheet" = {
-                show_actions = true;
-              };
+                "kenn/keybind-cheatsheet" = {
+                  show_actions = true;
+                };
 
-              plugin_settings."nightwatch75/file-search" = {
-                show_hidden = true;
-              };
+                "nightwatch75/file-search" = {
+                  show_hidden = true;
+                };
 
-              plugin_settings."noctalia/screen_recorder" = {
-                color_range = "full";
-                directory = "";
+                "noctalia/screen_recorder" = {
+                  color_range = "full";
+                  directory = "";
+                };
+
               };
 
               plugins = {

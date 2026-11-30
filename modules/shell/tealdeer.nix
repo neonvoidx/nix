@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.tealdeer.homeManager = {
     programs.tealdeer = {

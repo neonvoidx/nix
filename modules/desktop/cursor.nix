@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.cursor.homeManager = {
     home.pointerCursor = {

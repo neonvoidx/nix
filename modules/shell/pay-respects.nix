@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.pay-respects.homeManager = {
     programs.pay-respects = {

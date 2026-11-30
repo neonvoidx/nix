@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.noctalia-greeter =
     { host, user, ... }:

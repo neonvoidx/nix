@@ -1,4 +1,4 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.spicetify.homeManager =
     { pkgs, ... }:

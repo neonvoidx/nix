@@ -1,4 +1,4 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.firefox =
     { user, ... }:
@@ -13,10 +13,6 @@
         {
           imports = [ inputs.betterfox.homeModules.betterfox ];
 
-          home.sessionVariables = {
-            MOZ_ENABLE_WAYLAND = 1;
-            MOZ_USE_XINPUT2 = "1";
-          };
           programs.firefox = {
             enable = true;
             betterfox = {
@@ -369,22 +365,29 @@
             };
           };
 
-          # Context menu tweaks
-          home.file.".config/mozilla/firefox/${user.userName}/chrome/simpleMenuWizard" = {
-            recursive = true;
-            source = "${inputs.self}/assets/mozilla/chrome/simpleMenuWizard";
-          };
+          home = {
+            sessionVariables = {
+              MOZ_ENABLE_WAYLAND = 1;
+              MOZ_USE_XINPUT2 = "1";
+            };
+            # Context menu tweaks
+            file.".config/mozilla/firefox/${user.userName}/chrome/simpleMenuWizard" = {
+              recursive = true;
+              source = "${inputs.self}/assets/mozilla/chrome/simpleMenuWizard";
+            };
 
-          # Firefox 113+ uses ~/.config/mozilla/firefox (XDG) but still reads the
-          # legacy ~/.mozilla/firefox/profiles.ini first. If that file declares a
-          # default profile, Firefox ignores the HM-managed XDG profile. Back it up
-          # so Firefox falls through to the correct XDG location.
-          home.activation.firefoxLegacyProfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            legacy="$HOME/.mozilla/firefox/profiles.ini"
-            if [ -f "$legacy" ]; then
-              $DRY_RUN_CMD rm "$legacy"
-            fi
-          '';
+            # Firefox 113+ uses ~/.config/mozilla/firefox (XDG) but still reads the
+            # legacy ~/.mozilla/firefox/profiles.ini first. If that file declares a
+            # default profile, Firefox ignores the HM-managed XDG profile. Back it up
+            # so Firefox falls through to the correct XDG location.
+            activation.firefoxLegacyProfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              legacy="$HOME/.mozilla/firefox/profiles.ini"
+              if [ -f "$legacy" ]; then
+                $DRY_RUN_CMD rm "$legacy"
+              fi
+            '';
+
+          };
 
         };
     };

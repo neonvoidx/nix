@@ -1,4 +1,4 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.overlays.nixos =
     {
@@ -44,7 +44,7 @@
               };
             })
             (
-              final: prev:
+              final: _prev:
               let
                 xembsni-src = final.fetchFromGitHub {
                   owner = "jmylchreest";

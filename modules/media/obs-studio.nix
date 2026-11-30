@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.obs-studio.homeManager =
     { pkgs, ... }:

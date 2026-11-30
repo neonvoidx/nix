@@ -1,4 +1,4 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.stylix = {
     nixos =
@@ -9,13 +9,16 @@
           enable = true;
           polarity = "dark";
 
-          targets.kmscon.enable = false;
-          targets.qt = {
-            enable = true;
-            platform = lib.mkForce "qtct";
+          targets = {
+            kmscon.enable = false;
+            qt = {
+              enable = true;
+              platform = lib.mkForce "qtct";
+            };
+            gtk.enable = true;
+            gtksourceview.enable = false;
+
           };
-          targets.gtk.enable = true;
-          targets.gtksourceview.enable = false;
 
           icons = {
             enable = true;

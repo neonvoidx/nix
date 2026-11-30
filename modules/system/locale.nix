@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.locale.nixos =
     { host, pkgs, ... }:

@@ -1,4 +1,3 @@
-{ den, inputs, ... }:
 {
   den.aspects.system-packages.nixos =
     { pkgs, ... }:

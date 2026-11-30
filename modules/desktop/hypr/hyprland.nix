@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.hyprland =
     { host, ... }:
@@ -25,6 +24,7 @@
           pkgs,
           lib,
           config,
+          osConfig,
           ...
         }:
         let
@@ -96,7 +96,7 @@
               vrr = monAttrs.vrr or 0;
             }
             // lib.optionalAttrs (monAttrs ? transform) {
-              transform = monAttrs.transform;
+              inherit (monAttrs) transform;
             }
             // lib.optionalAttrs (monAttrs.supports_hdr or false) {
               bitdepth = monAttrs.bitdepth or 8;
@@ -541,44 +541,49 @@
               local floating_max_size = { "(monitor_w*0.8)", "(monitor_h*0.8)" }
               local floating_default_size = { "(monitor_w*0.6)", "(monitor_h*0.6)" }
 
+              -- Copy defaults for every rule so overrides never mutate other rules.
+              local function rule_with_defaults(defaults)
+                return function(name, match, overrides)
+                  local rule = { name = name, match = match }
+                  for key, value in pairs(defaults) do
+                    rule[key] = value
+                  end
+                  for key, value in pairs(overrides or {}) do
+                    rule[key] = value
+                  end
+                  hl.window_rule(rule)
+                end
+              end
+
+              local floating_rule = rule_with_defaults({ float = true, max_size = floating_max_size })
+              local game_rule = rule_with_defaults({ workspace = "11", fullscreen = true, content = "game" })
+              local battlenet_rule = rule_with_defaults({
+                float = false,
+                fullscreen = false,
+                fullscreen_state = "0 0",
+                workspace = "10 silent",
+                suppress_event = "fullscreen activatefocus",
+                content = "window",
+                confine_pointer = false,
+              })
+
               hl.window_rule({ name = "suppress-initial-maximize", match = { class = ".*" }, suppress_event = "maximize" })
-              hl.window_rule({
-                name = "blender-file",
-                match = { initial_title = "File Browser", class = "blender" },
-                float = true,
+              floating_rule("blender-file", { initial_title = "File Browser", class = "blender" }, {
                 center = true,
-                max_size = floating_max_size,
                 size = floating_default_size,
               })
 
-              hl.window_rule({
-                name = "xdg-screenshare-picker",
-                match = { initial_title = "Select what to share" },
-                float = true,
+              floating_rule("xdg-screenshare-picker", { initial_title = "Select what to share" }, {
                 center = true,
-                max_size = floating_max_size,
               })
-              hl.window_rule({
-                name = "satty",
-                match = { class = "com.gabm.satty" },
-                float = true,
-                max_size = floating_max_size,
-              })
-              hl.window_rule({
-                name = "noctalia_settings",
-                match = { class = "dev.noctalia.Noctalia", title = "Noctalia Settings" },
-                float = true,
-                center = true,
-                max_size = floating_max_size,
-                size = floating_default_size,
-              })
-              hl.window_rule({
-                name = "xdgfilepicker",
-                match = { class = "xdg-desktop-portal-gtk" },
-                float = true,
+              floating_rule("satty", { class = "com.gabm.satty" })
+              floating_rule("noctalia_settings", { class = "dev.noctalia.Noctalia", title = "Noctalia Settings" }, {
                 center = true,
                 size = floating_default_size,
-                max_size = floating_max_size,
+              })
+              floating_rule("xdgfilepicker", { class = "xdg-desktop-portal-gtk" }, {
+                center = true,
+                size = floating_default_size,
               })
               hl.window_rule({
                 name = "gnomekeyringprompt",
@@ -620,12 +625,8 @@
               end
 
               hl.window_rule({ name = "godot_all", match = { class = "Godot" }, workspace = "6", float = true })
-              hl.window_rule({
-                name = "godot_game",
-                match = { title = ".*(DEBUG).*", initial_title = "Godot" },
+              floating_rule("godot_game", { title = ".*(DEBUG).*", initial_title = "Godot" }, {
                 workspace = "11",
-                float = true,
-                max_size = floating_max_size,
               })
               hl.window_rule({
                 name = "godot_float",
@@ -656,12 +657,8 @@
                 suppress_event = "activatefocus",
                 float = true,
               })
-              hl.window_rule({
-                name = "steamsignin",
-                match = { initial_title = "Sign in to Steam", initial_class = "steam" },
-                float = true,
+              floating_rule("steamsignin", { initial_title = "Sign in to Steam", initial_class = "steam" }, {
                 center = true,
-                max_size = floating_max_size,
                 suppress_event = "activatefocus",
                 workspace = "10 silent",
               })
@@ -671,36 +668,15 @@
                 workspace = "10 silent",
                 suppress_event = "activatefocus",
               })
-              hl.window_rule({
-                name = "steamgames",
-                match = { class = "^steam_app_.*$" },
-                workspace = "11",
-                fullscreen = true,
-                content = "game",
-              })
-              hl.window_rule({
-                name = "lostarksplash",
-                match = { class = "^steam_app_.*$", initial_title = "SplashScreen" },
-                float = true,
+              game_rule("steamgames", { class = "^steam_app_.*$" })
+              floating_rule("lostarksplash", { class = "^steam_app_.*$", initial_title = "SplashScreen" }, {
                 center = true,
-                max_size = floating_max_size,
                 fullscreen = false,
                 workspace = "11",
               })
-              hl.window_rule({
-                name = "proton-game",
-                match = { xdg_tag = "^proton-game$" },
-                workspace = "11",
-                fullscreen = true,
-                content = "game",
-              })
-              hl.window_rule({
-                name = "ffxiv",
-                match = { title = "FINAL FANTASY XIV" },
-                workspace = "11",
+              game_rule("proton-game", { xdg_tag = "^proton-game$" })
+              game_rule("ffxiv", { title = "FINAL FANTASY XIV" }, {
                 float = false,
-                fullscreen = true,
-                content = "game",
               })
               hl.window_rule({ name = "gamescopegames", match = { class = "gamescope" }, workspace = "11" })
               local function wow_rule(name, match)
@@ -725,33 +701,12 @@
               end
               wow_rule("wow", { initial_class = "wow.exe" })
               wow_rule("wowxwayland", { initial_class = "steam_app_0", title = "World of Warcraft" })
-              hl.window_rule({
-                name = "ow",
-                match = { class = "overwatch.exe", initial_title = "Overwatch" },
+              game_rule("ow", { class = "overwatch.exe", initial_title = "Overwatch" }, {
                 monitor = default_monitor,
-                workspace = "11",
-                fullscreen = true,
-                content = "game",
               })
-              hl.window_rule({
-                name = "hytale",
-                match = { title = "Hytale", class = "HytaleClient" },
-                fullscreen = true,
-                workspace = "11",
-                content = "game",
-              })
+              game_rule("hytale", { title = "Hytale", class = "HytaleClient" })
 
-              hl.window_rule({
-                name = "battlenetxwayland",
-                match = { title = "^Battle.net.*" },
-                float = false,
-                fullscreen = false,
-                fullscreen_state = "0 0",
-                workspace = "10 silent",
-                suppress_event = "fullscreen activatefocus",
-                content = "window",
-                confine_pointer = false,
-              })
+              battlenet_rule("battlenetxwayland", { title = "^Battle.net.*" })
               hl.window_rule({
                 name = "bnetgifts",
                 match = { class = "steam_app_0", title = "Gifts" },
@@ -780,51 +735,28 @@
                 workspace = "10 silent",
                 suppress_event = "fullscreen activatefocus",
               })
-              hl.window_rule({
-                name = "battlenet",
-                match = { initial_class = "battle.net.exe" },
-                float = false,
-                fullscreen = false,
-                fullscreen_state = "0 0",
-                workspace = "10 silent",
-                suppress_event = "fullscreen activatefocus",
-                content = "window",
-                confine_pointer = false,
-              })
+              battlenet_rule("battlenet", { initial_class = "battle.net.exe" })
               hl.window_rule({
                 name = "bnetsettings",
                 match = { title = "Battle.net Settings", class = "steam_app_.*" },
                 pin = true,
               })
 
-              hl.window_rule({
-                name = "thunderbird-reminder",
-                match = { class = "^(thunderbird|org\\.mozilla\\.Thunderbird)$", title = "^.*Reminder.*$" },
+              floating_rule("thunderbird-reminder", { class = "^(thunderbird|org\\.mozilla\\.Thunderbird)$", title = "^.*Reminder.*$" }, {
                 suppress_event = "activatefocus",
-                float = true,
                 pin = true,
                 size = reminder_size,
                 move = reminder_move,
-                max_size = floating_max_size,
               })
               hl.window_rule({ name = "kittydropdown", match = { class = "kittyquick" }, float = true, pin = true })
-              hl.window_rule({
-                name = "pip",
-                match = { class = "firefox", title = "Picture-in-Picture" },
+              floating_rule("pip", { class = "firefox", title = "Picture-in-Picture" }, {
                 suppress_event = "activatefocus",
-                float = true,
                 pin = true,
                 size = reminder_size,
                 move = reminder_move,
-                max_size = floating_max_size,
                 no_initial_focus = true,
               })
-              hl.window_rule({
-                name = "sgdbooppopup",
-                match = { class = "SGDBoop" },
-                float = true,
-                max_size = floating_max_size,
-              })
+              floating_rule("sgdbooppopup", { class = "SGDBoop" })
 
               -- -----------------------------------------------------------------------
               -- Layer Rules
@@ -1067,14 +999,14 @@
                 -- onto wrong monitors after all monitors settle (session-lock
                 -- restore, post-resume reallocation, etc.).
                 hl.exec_cmd(
-                  '(sleep 2 && ~/.config/hypr/scripts/restore-monitor-layout.sh "${defaultMonitor}" "${secondaryMonitor}" "${portraitMonitor}") &'
+                  '(sleep 2 && ${scriptsDir}/restore-monitor-layout.sh "${defaultMonitor}" "${secondaryMonitor}" "${portraitMonitor}") &'
                 )
               end)
 
               hl.on("hyprland.start", function()
                 hl.exec_cmd("noctalia")
                 if multi_monitor then
-                  hl.exec_cmd('~/.config/hypr/scripts/restore-monitor-layout.sh "${defaultMonitor}" "${secondaryMonitor}" "${portraitMonitor}"')
+                  hl.exec_cmd('${scriptsDir}/restore-monitor-layout.sh "${defaultMonitor}" "${secondaryMonitor}" "${portraitMonitor}"')
                 end
                 hl.exec_cmd("systemctl --user restart xdg-desktop-portal.service xdg-desktop-portal-hyprland.service")
                 hl.exec_cmd("hyprctl setcursor ${config.stylix.cursor.name} ${toString config.stylix.cursor.size}")
@@ -1084,7 +1016,9 @@
                 -- Match Umbriel's application startup list; retain numbered app workspaces.
                 hl.exec_cmd("firefox", { workspace = "2 silent" })
                 hl.exec_cmd("spotify", { workspace = multi_monitor and "13 silent" or "12 silent" })
-                hl.exec_cmd("steam", { workspace = "10 silent" })
+                ${lib.optionalString osConfig.programs.steam.enable ''
+                  hl.exec_cmd("steam", { workspace = "10 silent" })
+                ''}
                 hl.exec_cmd("thunderbird", { workspace = "12 silent" })
               end)
             '';

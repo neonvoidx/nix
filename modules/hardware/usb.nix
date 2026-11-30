@@ -1,13 +1,10 @@
-{ den, ... }:
 {
   den.aspects.usb = {
-    nixos =
-      { pkgs, ... }:
-      {
-        services = {
-          udisks2.enable = true;
-        };
+    nixos = {
+      services = {
+        udisks2.enable = true;
       };
+    };
     homeManager = {
       services = {
         udiskie = {

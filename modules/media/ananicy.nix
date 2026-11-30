@@ -1,7 +1,6 @@
-{ den, ... }:
 {
   den.aspects.ananicy.nixos =
-    { pkgs, config, ... }:
+    { pkgs, ... }:
     {
       services = {
         ananicy = {

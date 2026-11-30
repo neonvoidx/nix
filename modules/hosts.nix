@@ -1,4 +1,4 @@
-{ den, ... }:
+_:
 let
   neonvoid = {
     gitName = "neonvoidx";
@@ -171,7 +171,7 @@ in
       };
 
       greeting = "The Void";
-      timezone = timezone;
+      inherit timezone;
       isGaming = true;
     };
 
@@ -198,7 +198,7 @@ in
       };
 
       greeting = "Void Frame";
-      timezone = timezone;
+      inherit timezone;
       isGaming = false;
     };
   };

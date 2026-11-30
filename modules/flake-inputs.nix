@@ -1,6 +1,6 @@
 # Flake inputs and pre-build cache settings are declared here.
 # Run `nix run .#write-flake` after changing either source.
-{ lib, ... }:
+_:
 let
   caches = import ../assets/nix/caches.nix;
 in

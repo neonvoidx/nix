@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.kdeconnect = {
     # sshfs needs non-root FUSE mounts for phone file browsing.

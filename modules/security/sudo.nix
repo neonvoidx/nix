@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.sudo.nixos = _: {
     # `nix.settings.trusted-users` contains `@wheel`, which historically

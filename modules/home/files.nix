@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.files = { user, ... }: {
     homeManager =
@@ -11,9 +10,11 @@
         };
 
         config = {
-          home.file.".face" = lib.mkIf (user ? avatar) { source = user.avatar; };
-          home.sessionVariables.DOTFILES_CHECKOUT_PATH = config.dotfiles.checkoutPath;
-          home.file."scripts".source = ../../assets/scripts;
+          home = {
+            file.".face" = lib.mkIf (user ? avatar) { source = user.avatar; };
+            sessionVariables.DOTFILES_CHECKOUT_PATH = config.dotfiles.checkoutPath;
+            file."scripts".source = ../../assets/scripts;
+          };
         };
       };
   };

@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.pipewire.nixos =
     {
@@ -65,82 +64,88 @@
         pulse.enable = true;
         extraLadspaPackages = [ pkgs.rnnoise-plugin.ladspa ];
 
-        extraConfig.pipewire-pulse."99-silence-warnings" = {
-          "context.properties" = {
-            "log.level" = 1;
-          };
-        };
+        extraConfig = {
+          pipewire-pulse = {
+            "99-silence-warnings" = {
+              "context.properties" = {
+                "log.level" = 1;
+              };
+            };
 
-        # Good sane defaults for gaming and audio
-        extraConfig.pipewire = {
-          "10-max-buffers" = {
-            "context.properties" = {
-              "link.max-buffers" = 128;
-              "mem.allow-mlock" = true;
-              "mem.mlock-all" = false;
-            };
+            "50-application-streams"."stream.rules" = streamRules;
           };
-          "11-clock-rates" = {
-            "context.properties" = {
-              "default.clock.rate" = 48000;
-              "default.clock.allowed-rates" = [
-                44100
-                88200
-                176400
-                48000
-                96000
-                192000
-              ];
-              "default.clock.quantum" = 1024;
-              "default.clock.min-quantum" = 256;
-              "default.clock.max-quantum" = 8192;
+
+          # Good sane defaults for gaming and audio
+          pipewire = {
+            "10-max-buffers" = {
+              "context.properties" = {
+                "link.max-buffers" = 128;
+                "mem.allow-mlock" = true;
+                "mem.mlock-all" = false;
+              };
             };
-          };
-          "10-rnnoise-source" = {
-            "context.modules" = [
-              {
-                name = "libpipewire-module-filter-chain";
-                flags = [ "nofail" ];
-                args = {
-                  "node.description" = "Noise Canceling source";
-                  "media.name" = "Noise Canceling source";
-                  "filter.graph" = {
-                    nodes = [
-                      {
-                        type = "ladspa";
-                        name = "rnnoise";
-                        plugin = "librnnoise_ladspa";
-                        label = "noise_suppressor_mono";
-                        control = {
-                          "VAD Threshold (%)" = 50.0;
-                        };
-                      }
+            "11-clock-rates" = {
+              "context.properties" = {
+                "default.clock.rate" = 48000;
+                "default.clock.allowed-rates" = [
+                  44100
+                  88200
+                  176400
+                  48000
+                  96000
+                  192000
+                ];
+                "default.clock.quantum" = 1024;
+                "default.clock.min-quantum" = 256;
+                "default.clock.max-quantum" = 8192;
+              };
+            };
+            "10-rnnoise-source" = {
+              "context.modules" = [
+                {
+                  name = "libpipewire-module-filter-chain";
+                  flags = [ "nofail" ];
+                  args = {
+                    "node.description" = "Noise Canceling source";
+                    "media.name" = "Noise Canceling source";
+                    "filter.graph" = {
+                      nodes = [
+                        {
+                          type = "ladspa";
+                          name = "rnnoise";
+                          plugin = "librnnoise_ladspa";
+                          label = "noise_suppressor_mono";
+                          control = {
+                            "VAD Threshold (%)" = 50.0;
+                          };
+                        }
+                      ];
+                    };
+                    "audio.position" = [
+                      "FL"
+                      "FR"
                     ];
+                    "capture.props" = {
+                      "node.name" = "effect_input.rnnoise";
+                      "node.passive" = true;
+                    };
+                    "playback.props" = {
+                      "node.name" = "effect_output.rnnoise";
+                      "media.class" = "Audio/Source";
+                      # Prefer the RNNoise source over the raw hardware mic.
+                      # WirePlumber uses priority.session when picking the
+                      # default source (the ALSA mic is pinned to 2000 below).
+                      "priority.session" = 2100;
+                    };
                   };
-                  "audio.position" = [
-                    "FL"
-                    "FR"
-                  ];
-                  "capture.props" = {
-                    "node.name" = "effect_input.rnnoise";
-                    "node.passive" = true;
-                  };
-                  "playback.props" = {
-                    "node.name" = "effect_output.rnnoise";
-                    "media.class" = "Audio/Source";
-                    # Prefer the RNNoise source over the raw hardware mic.
-                    # WirePlumber uses priority.session when picking the
-                    # default source (the ALSA mic is pinned to 2000 below).
-                    "priority.session" = 2100;
-                  };
-                };
-              }
-            ];
+                }
+              ];
+            };
           };
-        };
 
-        extraConfig.client."50-application-streams"."stream.rules" = streamRules;
-        extraConfig.pipewire-pulse."50-application-streams"."stream.rules" = streamRules;
+          client."50-application-streams"."stream.rules" = streamRules;
+
+        };
 
         wireplumber.extraConfig =
           # Device disabling

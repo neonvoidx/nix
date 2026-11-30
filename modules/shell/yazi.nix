@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.yazi.homeManager =
     { pkgs, ... }:
@@ -6,6 +5,7 @@
       programs.yazi = {
         enable = true;
         shellWrapperName = "y";
+        enableZshIntegration = true;
         keymap = {
           mgr.prepend_keymap = [
             {
@@ -89,7 +89,7 @@
           lazygit = pkgs.yaziPlugins.lazygit;
           compress = pkgs.yaziPlugins.compress;
           mediainfo = pkgs.yaziPlugins.mediainfo;
-          kdeconnecct-send = pkgs.yaziPlugins.kdeconnect-send;
+          kdeconnect-send = pkgs.yaziPlugins.kdeconnect-send;
         };
         settings = {
           mgr = {

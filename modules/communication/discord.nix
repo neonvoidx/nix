@@ -1,7 +1,7 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.discord.homeManager =
-    { config, lib, ... }:
+    { config, ... }:
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 
@@ -12,9 +12,11 @@
           equicord.enable = true;
           openASAR.enable = true;
           krisp.enable = true;
-          settings.enableHardwareAcceleration = false;
-          settings.openasar.quickstart = true;
-          settings.openasar.setup = true;
+          settings = {
+            enableHardwareAcceleration = false;
+            openasar.quickstart = true;
+            openasar.setup = true;
+          };
         };
 
         config = {

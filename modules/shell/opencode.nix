@@ -1,4 +1,4 @@
-{ den, lib, ... }:
+{ lib, ... }:
 {
   den.aspects.opencode.homeManager = {
     programs = {
@@ -24,22 +24,33 @@
             };
           };
 
-          permission = {
-            external_directory = "ask";
-            bash = {
-              "git commit*" = "ask";
-              "git pull*" = "ask";
-              "git merge*" = "ask";
-              "git push*" = "ask";
-              "git reset*" = "ask";
-              "git clean*" = "ask";
-              "git branch -D*" = "ask";
-              "git checkout --*" = "ask";
-              "git restore*" = "ask";
-              "git rebase*" = "ask";
-              "git commit --amend*" = "ask";
-            };
-          };
+          # OpenCode 2 uses ordered permission rules (last match wins).
+          permissions = [
+            {
+              action = "external_directory";
+              resource = "*";
+              effect = "ask";
+            }
+          ]
+          ++
+            map
+              (command: {
+                action = "shell";
+                resource = command;
+                effect = "ask";
+              })
+              [
+                "git commit*"
+                "git pull*"
+                "git merge*"
+                "git push*"
+                "git reset*"
+                "git clean*"
+                "git branch -D*"
+                "git checkout --*"
+                "git restore*"
+                "git rebase*"
+              ];
 
           model = "opencode/big-pickle";
           enabled_providers = [ "opencode" ];

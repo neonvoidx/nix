@@ -1,4 +1,3 @@
-{ den, lib, ... }:
 {
   den.aspects.direnv.homeManager = {
     programs = {

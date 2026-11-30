@@ -1,4 +1,4 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.nix-settings.nixos =
     {
@@ -29,16 +29,12 @@
           post-build-hook = pkgs.writeShellScript "push-to-neonvoidx-cachix" ''
             set -eu
 
-            if ! command -v cachix >/dev/null 2>&1; then
-              exit 0
-            fi
-
             if [ -z "$OUT_PATHS" ]; then
               exit 0
             fi
 
             for path in $OUT_PATHS; do
-              cachix push neonvoidx "$path"
+              ${pkgs.cachix}/bin/cachix push neonvoidx "$path"
             done
           '';
           # enable flakes

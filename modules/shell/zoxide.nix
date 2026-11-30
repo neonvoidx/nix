@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.zoxide.homeManager = {
     programs.zoxide = {

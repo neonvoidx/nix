@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.lazygit.homeManager = { config, lib, ... }: {
     programs.lazygit = {

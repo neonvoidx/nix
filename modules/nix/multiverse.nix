@@ -1,4 +1,4 @@
-{ den, inputs, ... }:
+{ inputs, ... }:
 {
   den.aspects.multiverse.nixos = {
     imports = [ inputs.multiverse.nixosModules.default ];

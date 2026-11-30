@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.desktop-environment.nixos = {
     programs.dconf.enable = true;
