@@ -385,7 +385,7 @@
               hl.config({
                 plugin = {
                   hyprexpo = {
-                    overview_mode = "grid",
+                    overview_mode = "auto",
                     columns = 4,
                     dynamic_grid = 1,
                     fill_gaps = 0,
@@ -398,6 +398,11 @@
                     bg_col = "rgb(212337)",
                     label_enable = 1,
                     label_text_mode = "token",
+                    label_color_default = "rgb(37f499)",
+                    label_color_current = "rgb(37f499)",
+                    label_color_focus = "rgb(04d1f9)",
+                    label_color_hover = "rgb(a48cf2)",
+                    label_bg_enable = 1,
                     show_workspace_numbers = 1,
                     border_width = 3,
                     border_color = "rgb(a48cf2)",
@@ -407,7 +412,8 @@
                     keynav_enable = 1,
                     keynav_wrap_h = 0,
                     keynav_wrap_v = 0,
-                    number_key_mode = "workspace",
+                    -- Let the submap handle explicit workspace-ID shortcuts.
+                    number_key_mode = "passthrough",
                   },
                 },
               })
@@ -422,6 +428,17 @@
                 hl.bind("return", function()
                   hl.plugin.hyprexpo.kb_confirm()
                 end)
+                -- Select workspace IDs, independent of visible tile order.
+                for workspace = 1, 10 do
+                  hl.bind(tostring(workspace % 10), function()
+                    hl.plugin.hyprexpo.kb_selectn(workspace)
+                  end)
+                end
+                for key, workspace in pairs({ s = 10, g = 11, t = 12, d = 13 }) do
+                  hl.bind(key, function()
+                    hl.plugin.hyprexpo.kb_selectn(workspace)
+                  end)
+                end
                 for key, direction in pairs({
                   h = "left",
                   Left = "left",
