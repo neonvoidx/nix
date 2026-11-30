@@ -291,17 +291,17 @@
                 hl.workspace_rule({ workspace = "7", monitor = default_monitor })
                 hl.workspace_rule({ workspace = "8", monitor = default_monitor })
                 hl.workspace_rule({ workspace = "9", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "10", default_name = "Steam", monitor = default_monitor })
+                hl.workspace_rule({ workspace = "10", default_name = "s", monitor = default_monitor })
                 hl.workspace_rule({
                   workspace = "11",
-                  default_name = "Gaming",
+                  default_name = "g",
                   monitor = default_monitor,
                   no_rounding = true,
                   decorate = false,
                   no_border = true,
                   no_shadow = true,
                 })
-                hl.workspace_rule({ workspace = "12", default_name = "Email", monitor = secondary_monitor })
+                hl.workspace_rule({ workspace = "12", default_name = "t", monitor = secondary_monitor })
                 hl.workspace_rule({
                   workspace = "13",
                   monitor = (portrait_monitor ~= "" and portrait_monitor or default_monitor),
@@ -310,9 +310,9 @@
                   layout_opts = { orientation = "top" },
                 })
               else
-                hl.workspace_rule({ workspace = "10", default_name = "Steam" })
-                hl.workspace_rule({ workspace = "11", default_name = "Gaming" })
-                hl.workspace_rule({ workspace = "12", default_name = "Email" })
+                hl.workspace_rule({ workspace = "10", default_name = "s" })
+                hl.workspace_rule({ workspace = "11", default_name = "g" })
+                hl.workspace_rule({ workspace = "12", default_name = "t" })
               end
 
               -- -----------------------------------------------------------------------

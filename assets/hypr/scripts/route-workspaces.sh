@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Move existing workspaces only; creating empty slots here bloats the overview.
-# Display names may change, but IDs 10/11/12 remain Steam/Gaming/Email.
+# Display names may change, but IDs 10/11/12 remain s/g/t.
 set -euo pipefail
 
 layout="${1:-default}"
