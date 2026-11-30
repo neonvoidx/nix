@@ -428,15 +428,19 @@
                 hl.bind("return", function()
                   hl.plugin.hyprexpo.kb_confirm()
                 end)
-                -- Select workspace IDs, independent of visible tile order.
+                -- Native workspace focus also reaches other monitors' overviews.
+                local function select_workspace(workspace)
+                  hl.plugin.hyprexpo.expo("cancel")
+                  hl.dispatch(hl.dsp.focus({ workspace = tostring(workspace) }))
+                end
                 for workspace = 1, 10 do
                   hl.bind(tostring(workspace % 10), function()
-                    hl.plugin.hyprexpo.kb_selectn(workspace)
+                    select_workspace(workspace)
                   end)
                 end
                 for key, workspace in pairs({ s = 10, g = 11, t = 12, d = 13 }) do
                   hl.bind(key, function()
-                    hl.plugin.hyprexpo.kb_selectn(workspace)
+                    select_workspace(workspace)
                   end)
                 end
                 for key, direction in pairs({
