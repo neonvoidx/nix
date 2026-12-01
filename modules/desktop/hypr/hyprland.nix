@@ -965,39 +965,31 @@
 
               hl.device({ name = "logitech-wireless-mouse-pid:4099-mouse", scroll_factor = 0.8 })
 
-              -- Animations: HyDE macOS preset, with its default 0.5 duration scale baked in.
-              -- https://github.com/HyDE-Project/HyDE/blob/master/Configs/.local/share/hypr/lua/animations/macos.lua
-              -- Durations are in deciseconds: 1 = 100 ms.
-              hl.animation({ leaf = "global", enabled = true, speed = 3, bezier = "default" })
-              hl.curve("macOpen", { type = "spring", mass = 1, stiffness = 110, damping = 16 })
-              hl.curve("macBounce", { type = "spring", mass = 1, stiffness = 80, damping = 10 })
-              hl.curve("macSmooth", { type = "bezier", points = { { 0.25, 0.1 }, { 0.25, 1.0 } } })
-              hl.animation({ leaf = "fadeIn", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeOut", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeSwitch", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeShadow", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeDim", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeLayers", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadePopups", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadePopupsIn", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadePopupsOut", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "fadeDpms", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "windows", enabled = true, speed = 4, spring = "macOpen", style = "popin 90%" })
-              hl.animation({ leaf = "windowsIn", enabled = true, speed = 4, spring = "macOpen", style = "popin 90%" })
-              hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.5, spring = "macBounce", style = "popin 90%" })
-              hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.5, bezier = "macSmooth", style = "slide" })
-              hl.animation({ leaf = "border", enabled = true, speed = 0.5, bezier = "default" })
-              hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "default" })
-              hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "macSmooth", style = "slidefade 20%" })
-              hl.animation({ leaf = "workspacesIn", enabled = true, speed = 3, bezier = "macSmooth", style = "slidefade 20%" })
-              hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3, bezier = "macSmooth", style = "slidefade 20%" })
-              hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "macSmooth", style = "slidefade 20%" })
-              hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 3, bezier = "macSmooth", style = "slidefade 20%" })
-              hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 3, bezier = "macSmooth", style = "slidefade 20%" })
-              hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3.5, bezier = "default" })
-              hl.animation({ leaf = "monitorAdded", enabled = true, speed = 3.5, bezier = "default" })
+              -- Firm springs for window geometry; quick Bezier transitions for opacity and workspaces.
+              -- https://wiki.hypr.land/configuring/core/animations/
+              hl.curve("responsive", { type = "spring", mass = 1, stiffness = 400, damping = 32 })
+              hl.curve("smoothOut", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
+              hl.curve("quickOut", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
+
+              -- Bezier durations are in deciseconds: 1 = 100 ms.
+              hl.animation({ leaf = "global", enabled = true, speed = 2, bezier = "smoothOut" })
+              hl.animation({ leaf = "windows", enabled = true, speed = 2.2, spring = "responsive" })
+              hl.animation({ leaf = "windowsIn", enabled = true, speed = 2.4, spring = "responsive", style = "popin 92%" })
+              hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.2, spring = "responsive" })
+              hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.4, bezier = "quickOut", style = "popin 96%" })
+
+              -- Children inherit these fades, avoiding the previous long opacity tails.
+              hl.animation({ leaf = "fade", enabled = true, speed = 1.5, bezier = "smoothOut" })
+              hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.2, bezier = "quickOut" })
+              hl.animation({ leaf = "layers", enabled = true, speed = 2, bezier = "smoothOut", style = "popin 96%" })
+              hl.animation({ leaf = "layersOut", enabled = true, speed = 1.4, bezier = "quickOut", style = "popin 96%" })
+              hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.2, bezier = "quickOut" })
+              hl.animation({ leaf = "border", enabled = true, speed = 1.5, bezier = "smoothOut" })
+
+              hl.animation({ leaf = "workspaces", enabled = true, speed = 2.2, bezier = "smoothOut", style = "slidefade 12%" })
+              hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2, bezier = "smoothOut", style = "slidefadevert 12%" })
+              hl.animation({ leaf = "zoomFactor", enabled = true, speed = 2, bezier = "smoothOut" })
+              hl.animation({ leaf = "monitorAdded", enabled = true, speed = 2, bezier = "smoothOut" })
 
               -- Keep the desktop border loop; avoid continuous redraw on battery.
               hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
