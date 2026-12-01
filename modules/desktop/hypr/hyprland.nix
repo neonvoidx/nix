@@ -877,7 +877,7 @@
                   new_status = "slave",
                   new_on_top = false,
                   allow_small_split = false,
-                  mfact = 0.55,
+                  mfact = 0.60,
                 },
 
                 decoration = {
