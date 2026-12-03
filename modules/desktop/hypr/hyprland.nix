@@ -636,6 +636,7 @@
               })
 
               hl.window_rule({ name = "suppress-initial-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+              floating_rule("bitwarden-extension", {title="Extension.*Bitwarden Password.*", class="firefox"})
               floating_rule("blender-file", { initial_title = "File Browser", class = "blender" }, {
                 center = true,
                 size = floating_default_size,

@@ -3,7 +3,6 @@
     {
       host,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -62,7 +61,6 @@
         };
         wireplumber.enable = true;
         pulse.enable = true;
-        extraLadspaPackages = [ pkgs.rnnoise-plugin.ladspa ];
 
         extraConfig = {
           pipewire-pulse = {
@@ -99,47 +97,6 @@
                 "default.clock.min-quantum" = 256;
                 "default.clock.max-quantum" = 8192;
               };
-            };
-            "10-rnnoise-source" = {
-              "context.modules" = [
-                {
-                  name = "libpipewire-module-filter-chain";
-                  flags = [ "nofail" ];
-                  args = {
-                    "node.description" = "Noise Canceling source";
-                    "media.name" = "Noise Canceling source";
-                    "filter.graph" = {
-                      nodes = [
-                        {
-                          type = "ladspa";
-                          name = "rnnoise";
-                          plugin = "librnnoise_ladspa";
-                          label = "noise_suppressor_mono";
-                          control = {
-                            "VAD Threshold (%)" = 50.0;
-                          };
-                        }
-                      ];
-                    };
-                    "audio.position" = [
-                      "FL"
-                      "FR"
-                    ];
-                    "capture.props" = {
-                      "node.name" = "effect_input.rnnoise";
-                      "node.passive" = true;
-                    };
-                    "playback.props" = {
-                      "node.name" = "effect_output.rnnoise";
-                      "media.class" = "Audio/Source";
-                      # Prefer the RNNoise source over the raw hardware mic.
-                      # WirePlumber uses priority.session when picking the
-                      # default source (the ALSA mic is pinned to 2000 below).
-                      "priority.session" = 2100;
-                    };
-                  };
-                }
-              ];
             };
           };
 

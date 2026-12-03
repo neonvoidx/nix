@@ -22,8 +22,9 @@
 
         # EasyEffects always creates its virtual source; there is no setting
         # to remove it. Keep its input pipeline pointed at a non-existent
-        # device so it never captures the mic or the standalone RNNoise
-        # source. The RNNoise filter-chain source is the default microphone.
+        # device so it never captures the mic. The hardware microphone is the
+        # default source; keep the input chain disabled so its virtual source
+        # cannot be selected by mistake.
         settings = {
           StreamInputs = {
             useDefaultInputDevice = false;
