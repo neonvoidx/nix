@@ -70,6 +70,7 @@
                 ];
                 contact_shadow = true;
                 end = [
+                  "privacy"
                   "tray"
                   "printer"
                   "input_volume"
@@ -815,7 +816,10 @@
               osd = {
                 position = "top_center";
                 scale = 1.1000000089406967;
-                kinds.media = false;
+                kinds = {
+                  media = false;
+                  privacy = false;
+                };
               };
 
               plugin_settings = {
@@ -877,6 +881,7 @@
                 lang = "en";
                 clipboard_enabled = true;
                 launch_apps_as_systemd_services = true;
+                password_style = "random";
                 polkit_agent = true;
                 screen_time_enabled = true;
                 settings_show_advanced = true;

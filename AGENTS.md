@@ -522,7 +522,10 @@ When updating `modules/desktop/noctalia/noctalia.nix` from a noctalia TOML confi
 
 - Read `/home/neonvoid/.local/state/noctalia/settings.toml` — the TOML config exported from noctalia's UI.
 - Compare the export with the current Nix settings to identify intentional changes. If the export is in a Git checkout, use its uncommitted diff as additional evidence; the runtime state path is not necessarily Git-tracked.
-- Port intentional configuration changes, not runtime state.
+- The export can be a partial delta containing only values changed in the UI, and schema migrations can reset it. Treat missing keys as "no change", never as deletions, and do not assume it is the complete config.
+- Port intentional configuration changes, not runtime state. Afterwards delete `settings.toml` (the user does this so the generated declarative config wins); noctalia may recreate it on the next UI change. The `~/.config/noctalia/config.toml` symlink only exposes new values after a rebuild.
+- `programs.noctalia.settings` is freeform TOML, so misspelled keys and unknown widgets do not fail evaluation. Verify new keys/widgets against the locked noctalia source before porting: check `src/config/schema/`, `docs/user/configuration/`, and `src/shell/bar/widget_factory.cpp` at the revision in `flake.lock` (resolve the input path with `nix eval --raw --impure --expr 'builtins.toString (builtins.fetchTree { type = "github"; owner = "noctalia-dev"; repo = "noctalia"; rev = "<locked rev>"; })'`).
+- Validate ported settings with `nix-agent eval_config` on both hosts for the changed attributes (e.g. `home-manager.users.neonvoid.programs.noctalia.settings.bar.main.end`), since the module merges into freeform TOML without type checking.
 
 ### What to convert
 
