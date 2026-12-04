@@ -233,9 +233,10 @@
                 corner_radius = 8;
                 blur = {
                   enabled = true;
-                  optimized = false;
+                  client_requests = true;
+                  optimized = false; # false = show whats underneath, otherwise shows cached desktop wallpaper
                   passes = 1;
-                  radius = 8;
+                  radius = 1;
                 };
                 shadow = {
                   enabled = true;
@@ -405,14 +406,15 @@
               # their toggle is pressed. `spawn_when_empty` relaunches the
               # application if it is ever closed.
               scratchpad = [
-                { name = "streamcontroller"; }
                 {
                   name = "thunderbird";
+                  layout.mode = "scrolling";
                   spawn_when_empty = "thunderbird";
                   sticky = true;
                 }
                 {
                   name = "steam";
+                  layout.mode = "scrolling";
                   spawn_when_empty = "steam";
                   sticky = true;
                 }
@@ -794,12 +796,6 @@
                   }
                 )
 
-                # StreamController
-                {
-                  match.app_id = "^com.core447.StreamController$";
-                  default_scratchpad = "streamcontroller";
-                }
-
                 # Spotify rule commented out; using Pear instead
                 (
                   {
@@ -864,7 +860,7 @@
                 }
 
                 # Steam's main client window is the only window in the scratchpad, so
-                # Mod+S reveals just the client, filling the output.
+                # Mod+S reveals just the client.
                 {
                   match = {
                     app_id = "^steam$";
@@ -872,16 +868,6 @@
                   };
                   default_scratchpad = "steam";
                   default_focused = false;
-                  default_floating = true;
-                  default_floating_size = {
-                    width = 0.9;
-                    height = 0.9;
-                  };
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                    anchor = "center";
-                  };
                 }
 
                 # Child client windows (friends list, per-game settings, game
