@@ -59,14 +59,6 @@
             noOnboardingDelay.enable = true;
             noTrack.enable = true;
             openInApp.enable = true;
-            questify = {
-              enable = true;
-              disableAccountPanelPromo = true;
-              disableFriendsListPromo = true;
-              disableMembersListPromo = true;
-              disableQuestsEverything = true;
-              disableRelocationNotices = true;
-            };
             readAllNotificationsButton.enable = true;
             settings.enable = true;
             silentTyping.enable = true;
