@@ -22,6 +22,20 @@
             timeout = {
               startup = 45000;
             };
+
+            # Home Manager's programs.mcp integration drops free-form server
+            # fields, so pin the protocol here. OpenCode's "auto" probe fails
+            # against mcp-nixos, which serves the 2026-07-28 revision.
+            servers.mcp-nixos = {
+              type = "local";
+              command = [
+                "nix"
+                "run"
+                "github:utensils/mcp-nixos"
+                "--"
+              ];
+              protocol = "2026-07-28";
+            };
           };
 
           # OpenCode 2 uses ordered permission rules (last match wins).

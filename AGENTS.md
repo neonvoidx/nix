@@ -302,6 +302,7 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
   den.aspects.neonvoid = {
     includes = [
       # Shell tools
+      den.aspects.alien
       den.aspects.bat
       den.aspects.btop
       den.aspects.direnv

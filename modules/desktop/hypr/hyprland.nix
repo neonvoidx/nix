@@ -636,7 +636,9 @@
               })
 
               hl.window_rule({ name = "suppress-initial-maximize", match = { class = ".*" }, suppress_event = "maximize" })
-              floating_rule("bitwarden-extension", {title="Extension.*Bitwarden Password.*", class="firefox"})
+              -- Firefox extension popups start with the browser title and receive
+              -- their extension title after mapping. Static float rules only see
+              -- the initial title, so Bitwarden is handled from the title hook.
               floating_rule("blender-file", { initial_title = "File Browser", class = "blender" }, {
                 center = true,
                 size = floating_default_size,
@@ -1002,7 +1004,28 @@
               -- Event Hooks
               -- -----------------------------------------------------------------------
 
+              -- Firefox creates extension popups with the browser title and only
+              -- changes it to the extension title after mapping. Static window
+              -- rules see the initial title, so float Bitwarden here instead.
+              local bitwarden_popups = {}
+              local function float_bitwarden_popup(w)
+                if not w or w.class ~= "firefox" or bitwarden_popups[w.address] then
+                  return
+                end
+                if not w.title or not w.title:match("^Extension:.*Bitwarden") then
+                  return
+                end
+
+                bitwarden_popups[w.address] = true
+                hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+                hl.dispatch(hl.dsp.window.center({ window = w }))
+              end
+
+              hl.on("window.title", float_bitwarden_popup)
+
               hl.on("window.open", function(w)
+                float_bitwarden_popup(w)
+
                 local ws = w.workspace
                 if multi_monitor and ws and get_ws_monitor(ws) == portrait_monitor and ws.id ~= 13 then
                   move_ws_from_hdmi(ws.id)
