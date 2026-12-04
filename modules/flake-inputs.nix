@@ -35,6 +35,12 @@ in
       url = "github:sandwichfarm/hyprexpo/master";
       flake = false;
     };
+    # Do not make this follow our nixpkgs. nix-alien looks libraries up in a
+    # prebuilt nix-index-database snapshot, then evaluates the package names
+    # against the nixpkgs rev pinned here and baked into each generated
+    # default.nix. Overriding it pairs our rev with an index from a different
+    # one, which upstream does not support (silent wrong/missing packages).
+    nix-alien.url = "github:thiagokokada/nix-alien";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -53,6 +53,7 @@
     import-tree.url = "github:denful/import-tree";
     luciole.url = "git+https://github.com/noctalia-dev/luciole?shallow=1";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
+    nix-alien.url = "github:thiagokokada/nix-alien";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
