@@ -150,10 +150,14 @@
             settings = {
               include.files = [
                 "shaders/border/dual-orbit/effect.toml"
-                "shaders/animation/wobbly-lifecycle/effect.toml"
+                "shaders/animation/crt-materialise/effect.toml"
+                "shaders/animation/electric-ignition/effect.toml"
+                "shaders/animation/chromatic-shockwave/effect.toml"
+                "shaders/animation/hologram-boot/effect.toml"
+                "shaders/animation/workspace-glitch-phase/effect.toml"
                 "shaders/animation/wobbly-move/effect.toml"
-                # Reveal ships with umbriel; no local copy needed.
-                "${config.programs.umbriel.package}/share/umbriel/effects/animation/reveal/effect.toml"
+                # Workspace reveal shaders ship with umbriel; no local copy needed.
+                "${config.programs.umbriel.package}/share/umbriel/effects/animation/workspace_wipe/effect.toml"
               ];
 
               effects.border = "dual-orbit";
@@ -229,7 +233,7 @@
                 corner_radius = 8;
                 blur = {
                   enabled = true;
-                  optimized = true;
+                  optimized = false;
                   passes = 1;
                   radius = 8;
                 };
@@ -277,64 +281,109 @@
 
               animation = {
                 enabled = true;
-                duration_ms = 150;
+                duration_ms = 180;
+                curve = "smoothFade";
                 beziers = {
-                  smoothMove = [
-                    0.1
-                    0.9
-                    0.2
-                    1.0
-                  ];
                   smoothFade = [
-                    0.05
-                    0.8
-                    0.1
+                    0.16
+                    1.0
+                    0.3
                     1.0
                   ];
+                };
+                # Spring curves here give Umbriel the same snappy, physical
+                # feel as the Hyprland setup without dropping the shader effects.
+                springs = {
+                  windowIn = {
+                    damping = 0.88;
+                    stiffness = 1840;
+                  };
+                  windowOut = {
+                    damping = 1.0;
+                    stiffness = 2800;
+                  };
+                  windowMove = {
+                    damping = 0.94;
+                    stiffness = 840;
+                  };
+                  workspace = {
+                    damping = 0.96;
+                    stiffness = 820;
+                  };
+                  overview = {
+                    damping = 1.0;
+                    stiffness = 880;
+                  };
+                  overviewFilmstrip = {
+                    damping = 1.0;
+                    stiffness = 1100;
+                  };
+                  border = {
+                    damping = 1.0;
+                    stiffness = 900;
+                  };
                 };
                 windows_in = {
                   enabled = true;
-                  effect = "wobbly-lifecycle";
-                  duration_ms = 150;
-                  curve = "smoothFade";
+                  curve = "windowIn";
                 };
                 windows_out = {
                   enabled = true;
-                  effect = "wobbly-lifecycle";
-                  duration_ms = 150;
-                  curve = "smoothFade";
+                  curve = "windowOut";
                 };
                 windows_move = {
                   enabled = true;
-                  effect = "wobbly-move";
-                  duration_ms = 150;
-                  curve = "smoothMove";
+                  curve = "windowMove";
                 };
-                windows_drag.physics = true;
-                workspaces = {
+                windows_resize = {
                   enabled = true;
-                  effect = "reveal";
-                  duration_ms = 150;
-                  curve = "smoothMove";
+                  curve = "windowMove";
                 };
-                overview = {
+                windows_opacity = {
                   enabled = true;
-                  effect = "reveal";
                   duration_ms = 150;
                   curve = "smoothFade";
                 };
+                windows_drag = {
+                  physics = true;
+                  stiffness = 42.0;
+                  damping = 7.0;
+                  coupling = 120.0;
+                  pointer_response = 1.8;
+                  max_displacement_px = 180.0;
+                  settle_after_pause_s = 0.2;
+                };
+                workspaces = {
+                  enabled = true;
+                  style = "reveal";
+                  effect = "workspace-glitch-phase";
+                  duration_ms = 250;
+                  curve = "linear";
+                };
+                overview = {
+                  enabled = true;
+                  effect = "chromatic-shockwave";
+                  curve = "overview";
+                  workspace_curve = "overviewFilmstrip";
+                };
                 scratchpad = {
                   enabled = true;
-                  effect = "reveal";
-                  duration_ms = 150;
+                  effect = "crt-materialise";
+                  duration_ms = 350;
                   curve = "smoothFade";
                   dim = 0.8;
                   blur = true;
                 };
                 border = {
                   enabled = true;
-                  duration_ms = 250;
+                  effect = "electric-ignition";
+                  curve = "border";
+                };
+                dialogs = {
+                  enabled = true;
+                  duration_ms = 150;
                   curve = "smoothFade";
+                  dim = 0.3;
                 };
                 dim_unfocused = {
                   enabled = false;
@@ -344,8 +393,8 @@
                 };
                 layers = {
                   enabled = true;
-                  effect = "reveal";
-                  duration_ms = 150;
+                  effect = "hologram-boot";
+                  duration_ms = 300;
                   curve = "smoothFade";
                 };
               };
@@ -555,7 +604,7 @@
                 # Global blur — keep first so later rules can override it
                 {
                   blur = true;
-                  blur_optimized = true;
+                  blur_optimized = false;
                 }
 
                 # Proton-tagged games (Steam's Wayland client) that no
