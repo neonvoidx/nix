@@ -745,22 +745,17 @@
                   };
                 }
 
-                # Compose windows pin above the inbox. default_pinned also opts
-                # a window out of scratchpad inheritance, so they stay out of the
-                # scratchpad entirely and the inbox can never cover them.
-                # Reminders are excluded; they have their own pinned rule below.
+                # Compose windows stay in the Thunderbird scratchpad so closing
+                # one does not dismiss the whole pad. Reminders are excluded;
+                # they have their own pinned rule below.
                 {
                   match = {
                     app_id = "^thunderbird$";
-                    title = "^(?!.*Reminder).+$";
+                    title = "^(?!.*Reminder)(?!.*Mozilla Thunderbird$).+ - Thunderbird$";
                   };
-                  default_floating = true;
-                  default_pinned = true;
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                    anchor = "center";
-                  };
+                  default_scratchpad = "thunderbird";
+                  default_focused = true;
+                  default_floating = false;
                 }
 
                 # Discord main window
@@ -870,22 +865,17 @@
                   default_focused = false;
                 }
 
-                # Child client windows (friends list, per-game settings, game
-                # pages) pin above the client. default_pinned also opts a window
-                # out of scratchpad inheritance, so they stay out of the
-                # scratchpad and the client can never cover them.
+                # Steam child windows (friends list, settings, pages) should
+                # stay in the Steam scratchpad too. Notifications are excluded
+                # above, and Special Offers / sign-in keep their own rule below.
                 {
                   match = {
                     app_id = "^steam$";
                     title = "^(?!Steam$|^notificationtoasts).+$";
                   };
-                  default_floating = true;
-                  default_pinned = true;
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                    anchor = "center";
-                  };
+                  default_scratchpad = "steam";
+                  default_focused = false;
+                  default_floating = false;
                 }
 
                 # Steam's Special Offers and sign-in windows belong with the
@@ -994,16 +984,6 @@
                   confine_pointer = false;
                 }
 
-                # Battle.net settings
-                {
-                  match = {
-                    app_id = "^(steam_app_.*|battle[.]net[.]exe)$";
-                    title = "Battle.net Settings";
-                  };
-                  default_pinned = true;
-                  default_fullscreen = false;
-                  default_focused = true;
-                }
                 # Select avatar
                 {
                   match = {

@@ -10,6 +10,7 @@
           # TODO: Remove this override once upstream Stylix declares 27.05.
           # Stylix still declares 26.11 while NixOS/Home Manager report 27.05.
           # https://github.com/nix-community/stylix/blob/master/stylix/release.nix
+          # https://github.com/nix-community/stylix/pull/2570
           enableReleaseChecks = false;
           polarity = "dark";
 
