@@ -907,7 +907,9 @@
                   title = "^(?!SplashScreen$).+";
                 })
 
-                # Battle.net launched from Steam should remain windowed.
+                # Battle.net launched from Steam should remain windowed, and
+                # without the pointer confinement inherited from the game rules
+                # above (Blizzard's windows span their own child surfaces).
                 {
                   match = {
                     app_id = "^steam_app_.*$";
@@ -916,6 +918,7 @@
                   default_fullscreen = false;
                   default_focused = true;
                   default_floating = false;
+                  confine_pointer = false;
                 }
                 # Battle.net wayland enabled
                 {
@@ -955,6 +958,7 @@
                   default_floating = true;
                   default_fullscreen = false;
                   default_focused = false;
+                  confine_pointer = false;
                 }
 
                 # Battle.net whispers
@@ -962,6 +966,7 @@
                   match.title = "Battle.net.*Chats and Groups";
                   default_floating = true;
                   default_focused = true;
+                  confine_pointer = false;
                 }
                 #Bnet avatar
                 {
@@ -970,6 +975,7 @@
                   default_floating = true;
                   default_fullscreen = false;
                   default_focused = true;
+                  confine_pointer = false;
                 }
 
                 # Battle.net
@@ -993,6 +999,7 @@
                   default_pinned = true;
                   default_fullscreen = false;
                   default_focused = true;
+                  confine_pointer = false;
                 }
 
                 # Thunderbird reminders: keep them off the gaming outputs and
