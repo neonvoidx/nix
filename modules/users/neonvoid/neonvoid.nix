@@ -17,7 +17,7 @@
       den.aspects.lazygit
       den.aspects.mcp
       den.aspects.nh
-      den.aspects.nix-alien
+      den.aspects.alien
       den.aspects.nix-index
       den.aspects.nvim
       den.aspects.opencode

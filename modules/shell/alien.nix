@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.nix-alien = {
+  den.aspects.alien = {
     homeManager =
       { pkgs, ... }:
       {
