@@ -63,7 +63,7 @@
     nixcord.url = "github:4evy/nixcord";
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
     nvim-config = {
-      url = "github:neonvoidx/nvim";
+      url = "github:neonvoidx/nvim/min";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     scopebuddy = {

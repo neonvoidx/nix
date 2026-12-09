@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "backend-kitty": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794611166,
-        "narHash": "sha256-4il8+Rjy1pDCFYuke/LG11YnmarhVgiw/Ves81JWXvQ=",
-        "owner": "smart-splits-nvim",
-        "repo": "backend-kitty",
-        "rev": "3d2a42abbe7545b406757f8a303813e49dc0449a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "smart-splits-nvim",
-        "repo": "backend-kitty",
-        "type": "github"
-      }
-    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -206,22 +190,6 @@
         "type": "github"
       }
     },
-    "eldritch-nvim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1778546492,
-        "narHash": "sha256-7gK3a2zwQqDgdfeIMfsSHyMIEa4oVBwDAKYHaFqyBFw=",
-        "owner": "eldritch-theme",
-        "repo": "eldritch.nvim",
-        "rev": "c9131a5a11f00a2f428f563a4eb2c4aeb680d963",
-        "type": "github"
-      },
-      "original": {
-        "owner": "eldritch-theme",
-        "repo": "eldritch.nvim",
-        "type": "github"
-      }
-    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -251,22 +219,6 @@
         "owner": "edolstra",
         "repo": "flake-compat",
         "type": "github"
-      }
-    },
-    "flake-compat_2": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1777699697,
-        "narHash": "sha256-Eg9b/rq/ECYwNwEXs5i9wHyhxNI0JrYx2srdI2uZMaQ=",
-        "ref": "refs/heads/main",
-        "rev": "382052b74656a369c5408822af3f2501e9b1af81",
-        "revCount": 94,
-        "type": "git",
-        "url": "https://git.lix.systems/lix-project/flake-compat.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.lix.systems/lix-project/flake-compat.git"
       }
     },
     "flake-file": {
@@ -362,24 +314,6 @@
       }
     },
     "flake-parts_5": {
-      "inputs": {
-        "nixpkgs-lib": "nixpkgs-lib_3"
-      },
-      "locked": {
-        "lastModified": 1793576659,
-        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_6": {
       "inputs": {
         "nixpkgs-lib": [
           "stylix",
@@ -561,53 +495,6 @@
         "url": "https://github.com/noctalia-dev/luciole"
       }
     },
-    "milli-nvim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790410311,
-        "narHash": "sha256-LCszPAAToz80Dudta7JmG53Hg71PYZDTDCTOqQdpLkw=",
-        "owner": "Amansingh-afk",
-        "repo": "milli.nvim",
-        "rev": "b69890078dfde44cf71d192bbb02027f81aff1b1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Amansingh-afk",
-        "repo": "milli.nvim",
-        "type": "github"
-      }
-    },
-    "milli-splashes": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790407214,
-        "narHash": "sha256-myaIihwSUxoxGN5zyONJHJ7rwZABwfv9/D8IlSd11pI=",
-        "owner": "Amansingh-afk",
-        "repo": "milli-splashes",
-        "rev": "fdc14c7908378262fc8ef1eef08e4d9d4b1367f9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Amansingh-afk",
-        "repo": "milli-splashes",
-        "type": "github"
-      }
-    },
-    "mnw": {
-      "locked": {
-        "lastModified": 1784154424,
-        "narHash": "sha256-HRn4O1X2ShYtbq5Egji72/aemyc2cIQicjRZD9hBqM8=",
-        "owner": "Gerg-L",
-        "repo": "mnw",
-        "rev": "0151d9fa87992cbeb67c86616fb9170dcec830b6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Gerg-L",
-        "repo": "mnw",
-        "type": "github"
-      }
-    },
     "multiverse": {
       "locked": {
         "lastModified": 1796827111,
@@ -620,6 +507,22 @@
       "original": {
         "owner": "fzakaria",
         "repo": "nixpkgs-multiverse",
+        "type": "github"
+      }
+    },
+    "neovim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796642428,
+        "narHash": "sha256-DtZ6E3ctrvkuYd/YI/9jYB4j3mM6N8UdTuaX9Oww9jk=",
+        "owner": "neovim",
+        "repo": "neovim",
+        "rev": "d6dda69f191172c28a16c29c6cc6f299cda8e055",
+        "type": "github"
+      },
+      "original": {
+        "owner": "neovim",
+        "repo": "neovim",
         "type": "github"
       }
     },
@@ -812,21 +715,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-lib_3": {
-      "locked": {
-        "lastModified": 1793504054,
-        "narHash": "sha256-ThkfL3D/FhCiZFc9+3BtxwuMmpuK+/bGtXCSo1+yVew=",
-        "owner": "nix-community",
-        "repo": "nixpkgs.lib",
-        "rev": "7851ba61fd862b277cb6a9cef37394bc18bb94e4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "nixpkgs.lib",
-        "type": "github"
-      }
-    },
     "nixpkgs-packages": {
       "locked": {
         "lastModified": 1796307004,
@@ -900,19 +788,6 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1790046670,
-        "narHash": "sha256-OJe62m8gZx4xEAQnMcqH1u31/uu4Xf0q2ykAEHZfgrg=",
-        "rev": "6774f7bc253789b113a4f39285dc0fa100abeacc",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1077996.6774f7bc2537/nixexprs.tar.xz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
-      }
-    },
-    "nixpkgs_7": {
-      "locked": {
         "lastModified": 1796087880,
         "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
         "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
@@ -949,67 +824,25 @@
         "type": "github"
       }
     },
-    "nvf": {
-      "inputs": {
-        "flake-compat": "flake-compat_2",
-        "mnw": "mnw",
-        "nixpkgs": "nixpkgs_6"
-      },
-      "locked": {
-        "lastModified": 1794522644,
-        "narHash": "sha256-EOYKot/+xy+p+5cd3+1EeR7nz1FevIkxC/Hs6TbndWg=",
-        "owner": "notashelf",
-        "repo": "nvf",
-        "rev": "d38e36c2513337b56a3b16af268c7a3f2d33de7a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "notashelf",
-        "repo": "nvf",
-        "type": "github"
-      }
-    },
     "nvim-config": {
       "inputs": {
-        "backend-kitty": "backend-kitty",
-        "eldritch-nvim": "eldritch-nvim",
-        "flake-parts": "flake-parts_5",
-        "milli-nvim": "milli-nvim",
-        "milli-splashes": "milli-splashes",
+        "neovim": "neovim",
         "nixpkgs": [
           "nixpkgs"
-        ],
-        "nvf": "nvf",
-        "resolved-nvim": "resolved-nvim",
-        "smart-splits-nvim": "smart-splits-nvim"
+        ]
       },
       "locked": {
-        "lastModified": 1794836870,
-        "narHash": "sha256-ejsLObQT+VxQHRZfCqn5LKwTVQYPqXhAlnuZKNRuKUg=",
+        "lastModified": 1796677207,
+        "narHash": "sha256-w1ETbIAORhQnTJ9JJSHKX7xcAgDBHZDJA8QnmsJMKxk=",
         "owner": "neonvoidx",
         "repo": "nvim",
-        "rev": "8f9cba5a80f666e997e4ada823d942211af1f16a",
+        "rev": "e5f7ba55b19734d0257ca448ce26042113268243",
         "type": "github"
       },
       "original": {
         "owner": "neonvoidx",
+        "ref": "min",
         "repo": "nvim",
-        "type": "github"
-      }
-    },
-    "resolved-nvim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1791376447,
-        "narHash": "sha256-GNSUJVAGriNaEgm/xfJyhaU7UDvMB6bOLeamAmElWYs=",
-        "owner": "noamsto",
-        "repo": "resolved.nvim",
-        "rev": "c913dd81469ca846b960a877f3b1212d97748a03",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noamsto",
-        "repo": "resolved.nvim",
         "type": "github"
       }
     },
@@ -1081,23 +914,6 @@
         "type": "github"
       }
     },
-    "smart-splits-nvim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1791465635,
-        "narHash": "sha256-IWkFxNGmxwHx9KFg9z9EnWhy3yp+kNMXKDmB0Qhxuic=",
-        "owner": "smart-splits-nvim",
-        "repo": "smart-splits.nvim",
-        "rev": "5fd4fe53c2df2009e689f61511e3c474a9eccbaf",
-        "type": "github"
-      },
-      "original": {
-        "owner": "smart-splits-nvim",
-        "ref": "v3.0.0",
-        "repo": "smart-splits.nvim",
-        "type": "github"
-      }
-    },
     "sops-nix": {
       "inputs": {
         "nixpkgs": [
@@ -1146,7 +962,7 @@
         "base16-helix": "base16-helix",
         "base16-vim": "base16-vim",
         "firefox-gnome-theme": "firefox-gnome-theme",
-        "flake-parts": "flake-parts_6",
+        "flake-parts": "flake-parts_5",
         "gnome-shell": "gnome-shell",
         "nixpkgs": [
           "nixpkgs"
@@ -1356,7 +1172,7 @@
     },
     "umbriel": {
       "inputs": {
-        "nixpkgs": "nixpkgs_7",
+        "nixpkgs": "nixpkgs_6",
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
