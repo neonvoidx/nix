@@ -98,11 +98,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795546744,
-        "narHash": "sha256-xghVpAw67nJclm1V63Jz7Hpk18mzifa9H9Rj/u4uFEY=",
+        "lastModified": 1796846159,
+        "narHash": "sha256-D5tna7hs8dDLNfLlVkCd3w0D83Ze2iRm/Kl40834DKs=",
         "owner": "spitfire05",
         "repo": "curseforge-appimage-nix",
-        "rev": "9781a194a9c18e63be8b8a86a92a277e98ff50f7",
+        "rev": "54234a8f96e245f2acc4ec966c8a2b5c7e2fb6a9",
         "type": "github"
       },
       "original": {
@@ -832,11 +832,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796845446,
-        "narHash": "sha256-v6DaXVitrmbk5ofgxTartxZqLrmAMGQcNbdYbPQl92c=",
+        "lastModified": 1796847633,
+        "narHash": "sha256-ONBvW31q23IhFjfWNr2TnVOJF73IyE7fjLdvvcsqM+k=",
         "owner": "neonvoidx",
         "repo": "nvim",
-        "rev": "a2b185e57c34636de3c3c00a5372bc3abb76abe3",
+        "rev": "2f98fd7f40dc66f8dba904dcc5d1b5ee36077fcb",
         "type": "github"
       },
       "original": {
