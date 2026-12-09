@@ -832,11 +832,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796677207,
-        "narHash": "sha256-w1ETbIAORhQnTJ9JJSHKX7xcAgDBHZDJA8QnmsJMKxk=",
+        "lastModified": 1796843512,
+        "narHash": "sha256-eM2WXFgpAyXY6K1gm5IrXkZd5eX0P2PhtbG72+fJVIg=",
         "owner": "neonvoidx",
         "repo": "nvim",
-        "rev": "e5f7ba55b19734d0257ca448ce26042113268243",
+        "rev": "99c8495d0178dea8e88dc9d567686fa519d378d4",
         "type": "github"
       },
       "original": {
