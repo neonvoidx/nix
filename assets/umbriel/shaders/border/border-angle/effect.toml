@@ -1,0 +1,14 @@
+[effects.preset.border-angle]
+kind = "border"
+shader = "shader.glsl"
+palette = true
+# Hyprland draws its glow 8 logical pixels past the 3 px ring.
+padding = 8
+# umbriel_time is seconds times this multiplier; 1.0 keeps the shader's
+# ten-second full turn.
+speed = 1.0
+
+[effects.preset.border-angle.light]
+spread = 8
+intensity = 1.2
+threshold = 0.55

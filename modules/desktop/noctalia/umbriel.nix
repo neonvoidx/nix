@@ -149,7 +149,7 @@
 
             settings = {
               include.files = [
-                "shaders/border/dual-orbit/effect.toml"
+                "shaders/border/border-angle/effect.toml"
                 "shaders/animation/crt-materialise/effect.toml"
                 "shaders/animation/electric-ignition/effect.toml"
                 "shaders/animation/chromatic-shockwave/effect.toml"
@@ -160,7 +160,7 @@
                 "${config.programs.umbriel.package}/share/umbriel/effects/animation/workspace_wipe/effect.toml"
               ];
 
-              effects.border = "dual-orbit";
+              effects.border = "border-angle";
 
               general = {
                 autostart = [
