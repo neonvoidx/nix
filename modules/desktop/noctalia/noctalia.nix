@@ -1,8 +1,4 @@
-{
-  lib,
-  inputs,
-  ...
-}:
+{ lib, ... }:
 {
   den.aspects.noctalia =
     { host, user, ... }:
@@ -47,7 +43,6 @@
           };
         in
         {
-          imports = [ inputs.noctalia.homeModules.default ];
           xdg.configFile."noctalia/logo.png" = lib.mkIf (user ? logo) { source = user.logo; };
 
           programs.noctalia = {

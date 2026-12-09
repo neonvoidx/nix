@@ -53,16 +53,9 @@ in
       url = "github:neonvoidx/nvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
-    };
     luciole = {
       url = "git+https://github.com/noctalia-dev/luciole?shallow=1";
     };
-    # pear-desktop = {
-    #   url = "github:h-banii/pear-desktop-nix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     scopebuddy = {
       url = "github:OpenGamingCollective/ScopeBuddy";
       inputs.nixpkgs.follows = "nixpkgs";
