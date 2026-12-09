@@ -636,6 +636,7 @@
               })
 
               hl.window_rule({ name = "suppress-initial-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+              hl.window_rule({ name = "wobble-floating-only", match = { float = false }, no_wobble = true })
               -- Firefox extension popups start with the browser title and receive
               -- their extension title after mapping. Static float rules only see
               -- the initial title, so Bitwarden is handled from the title hook.
