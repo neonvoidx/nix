@@ -47,6 +47,7 @@
             # Turning this off as it gets quite annoying, if you move focus, game will just keep ripping aggro
             focus_on_activate = false;
             default_floating = false;
+            background_render = true;
             blur = false;
             shadow = false;
             border_effect = "off";
