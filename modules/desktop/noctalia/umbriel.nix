@@ -178,10 +178,6 @@
                 show_cheatsheet = false;
               };
 
-              input = {
-                tiled_edge_resize = true;
-              };
-
               environment = {
                 ENABLE_HDR_WSI = "1";
                 DXVK_HDR = "1";
@@ -249,6 +245,7 @@
               };
 
               input = {
+                tiled_edge_resize = true;
                 cursor = {
                   theme = config.stylix.cursor.name;
                   size = config.stylix.cursor.size;
@@ -723,6 +720,22 @@
                     default_workspace = 1;
                   }
                 )
+
+                # Firefox extension popups (Bitwarden) open as transient
+                # windows whose "Extension: ... Bitwarden" title arrives after
+                # mapping. Opening rules are checked again once when the first
+                # title settles, so matching the title here still floats it.
+                # The popup names the browser as its parent but is not a modal
+                # dialog; keeping it unattached lets the rule apply.
+                {
+                  match = {
+                    app_id = "^firefox$";
+                    title = "^Extension:.*Bitwarden";
+                  };
+                  default_floating = true;
+                  default_focused = true;
+                  attach_to_parent = false;
+                }
 
                 # The Thunderbird main window is the only window in the scratchpad,
                 # so Mod+T reveals just the inbox. Its title always ends in
