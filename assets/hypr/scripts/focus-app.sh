@@ -21,7 +21,16 @@ address="$(jq -r --arg mode "$mode" --arg app "$app" --arg excl "$excluded_title
     (.contentType == "game") or (.xdgTag == "proton-game");
   def wanted:
     if $mode == "game" then is_game and (is_battlenet | not)
-    else .class == $app and ($excl == "" or (((.title // "") | test($excl)) | not)) end;
+    else
+      (
+        if $app == "discord" then
+          (.class == "discord" or .class == "com.discord.libdiscord")
+        else
+          .class == $app
+        end
+      )
+      and ($excl == "" or (((.title // "") | test($excl)) | not))
+    end;
   [.[] | select(wanted and (.mapped != false) and ((.hidden // false) | not)
     and (.workspace.type != "special") and ((.workspace.id // 0) >= 0)
     and (((.workspace.name // "") | startswith("special:")) | not))]

@@ -35,11 +35,20 @@ id="$(
       or ((.title // "") | test("^battle[.]net"; "i"));
     def is_game:
       (.content_type == "game") or (.xdg_tag == "proton-game");
+    # Electron Discord and Discord Phoenix (com.discord.libdiscord) share the
+    # same keybind, so "discord" matches either Wayland app_id.
     def wanted:
       if $mode == "game" then
         is_game and (is_battlenet | not)
       else
-        .app_id == $app and ($excl == "" or (((.title // "") | test($excl)) | not))
+        (
+          if $app == "discord" then
+            (.app_id == "discord" or .app_id == "com.discord.libdiscord")
+          else
+            .app_id == $app
+          end
+        )
+        and ($excl == "" or (((.title // "") | test($excl)) | not))
       end;
     [.[] | select(wanted and ((.scratchpad // "") == ""))]
       | if $mode == "game" then sort_by(-(.w * .h)) else . end

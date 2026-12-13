@@ -20,7 +20,10 @@ layout_pair() {
   clients="$("$hyprctl_bin" -j clients)" || return 1
   pair="$(jq -r --argjson monitor "$monitor" '
     def main_window($app):
-      [.[] | select(.workspace.id == 13 and .monitor == $monitor and .class == $app
+      [.[] | select(.workspace.id == 13 and .monitor == $monitor
+        and (if $app == "discord" then
+          (.class == "discord" or .class == "com.discord.libdiscord")
+        else .class == $app end)
         and (.mapped != false) and ((.hidden // false) | not) and ((.floating // false) | not)
         and (.title // "") != "Discord Popout")]
       | max_by(.size[0] * .size[1]) | .address // empty;

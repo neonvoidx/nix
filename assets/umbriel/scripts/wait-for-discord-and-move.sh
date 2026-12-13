@@ -35,7 +35,10 @@ layout_pair() {
   windows="$("$umbriel_bin" windows --json)" || return 1
   pair="$(jq -r --arg ws "$ws_id" '
     def main_window($app):
-      [.[] | select(.workspace == $ws and .app_id == $app
+      [.[] | select(.workspace == $ws
+        and (if $app == "discord" then
+          (.app_id == "discord" or .app_id == "com.discord.libdiscord")
+        else .app_id == $app end)
         and (.floating // false | not) and (.scratchpad // "") == ""
         and (.title // "") != "Discord Popout")]
       | max_by(.w * .h) | .id // empty;

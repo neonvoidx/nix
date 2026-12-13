@@ -809,6 +809,42 @@
                   }
                 )
 
+                # Discord Phoenix main window. The native client reports
+                # com.discord.libdiscord instead of Electron's app_id. It
+                # shares the Discord lane so either client lands in the same
+                # portrait strip position.
+                (
+                  {
+                    match = {
+                      app_id = "^com\\.discord\\.libdiscord$";
+                      title = "^(?!Discord Popout$).*";
+                    };
+                    default_focused = false;
+                  }
+                  // lib.optionalAttrs (portraitName != "") {
+                    default_output = portraitName;
+                    default_workspace = 1;
+                    default_scrolling_column = "discord";
+                    default_scrolling_column_order = 1;
+                    default_scrolling_extent = 0.75;
+                  }
+                )
+
+                # Discord Phoenix popout
+                (
+                  {
+                    match = {
+                      app_id = "^com\\.discord\\.libdiscord$";
+                      title = "Discord Popout";
+                    };
+                    # Streams/popout windows stay on the secondary output.
+                    default_focused = false;
+                  }
+                  // lib.optionalAttrs (secondaryName != "") {
+                    default_output = secondaryName;
+                  }
+                )
+
                 # Spotify rule commented out; using Pear instead
                 (
                   {

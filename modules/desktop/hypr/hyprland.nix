@@ -531,14 +531,27 @@
                 hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }), { description = "Move window to workspace " .. workspace })
               end
               hl.bind(mod .. " + d", function()
-                local wins = hl.get_windows({ class = "discord" })
+                -- Electron Discord and Discord Phoenix (com.discord.libdiscord)
+                -- share this keybind. Prefer the main window, then any
+                -- non-popout window, then the Discord workspace.
+                local wins = hl.get_windows()
+                local fallback = nil
                 if wins then
                   for _, w in ipairs(wins) do
-                    if w.initial_title == "Discord" then
-                      hl.dispatch(hl.dsp.focus({ window = w }))
-                      return
+                    if w.class == "discord" or w.class == "com.discord.libdiscord" then
+                      if w.initial_title == "Discord" then
+                        hl.dispatch(hl.dsp.focus({ window = w }))
+                        return
+                      end
+                      if w.initial_title ~= "Discord Popout" and not fallback then
+                        fallback = w
+                      end
                     end
                   end
+                end
+                if fallback then
+                  hl.dispatch(hl.dsp.focus({ window = fallback }))
+                  return
                 end
                 hl.dispatch(hl.dsp.focus({ workspace = "13" }))
               end, { description = "Discord" })
@@ -682,6 +695,17 @@
               hl.window_rule({
                 name = "discord-popout",
                 match = { class = "discord", initial_title = "Discord Popout" },
+                workspace = "2 silent",
+              })
+              -- Discord Phoenix reports com.discord.libdiscord as its class.
+              hl.window_rule({
+                name = "discord-phoenix",
+                match = { class = "^com\\.discord\\.libdiscord$" },
+                workspace = "13 silent",
+              })
+              hl.window_rule({
+                name = "discord-phoenix-popout",
+                match = { class = "^com\\.discord\\.libdiscord$", initial_title = "Discord Popout" },
                 workspace = "2 silent",
               })
               hl.window_rule({

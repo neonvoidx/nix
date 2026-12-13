@@ -1,7 +1,29 @@
 { inputs, ... }:
 {
   den.aspects.discord.homeManager =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      # Sunbird's theme engine only applies colours. Phoenix exposes fonts
+      # separately, so mirror the Stylix families in a tiny plugin.
+      sunbirdFonts = pkgs.writeText "sunbird-fonts.js" ''
+        // @description Applies the Stylix Sans and Mono fonts to Discord
+        // @version 1.0.0
+        // @author neonvoid
+        // @platform desktop
+
+        if (phoenix.fonts) {
+          phoenix.fonts.set({
+            main: "${config.stylix.fonts.sansSerif.name}",
+            mono: "${config.stylix.fonts.monospace.name}",
+          });
+        }
+      '';
+    in
     {
       imports = [ inputs.nixcord.homeModules.nixcord ];
 
@@ -9,6 +31,7 @@
         enable = true;
 
         discord = {
+          enable = false;
           equicord.enable = true;
           openASAR.enable = true;
           krisp.enable = true;
@@ -17,17 +40,53 @@
             openasar.quickstart = true;
             openasar.setup = true;
           };
+
+          phoenix = {
+            enable = true;
+            sunbird = {
+              enable = true;
+              config = {
+                plugins = {
+                  always-expand-roles.enable = true;
+                  bigger-stream-preview.enable = true;
+                  call-timer.enable = true;
+                  clear-urls.enable = true;
+                  fakenitro.enable = false;
+                  fix-embeds.enable = true;
+                  game-activity-toggle.enable = true;
+                  gif-paste.enable = true;
+                  gif-provider-switcher = {
+                    enable = true;
+                    provider = "tenor";
+                  };
+                  hide-composer-buttons.enable = true;
+                  message-logger.enable = true;
+                  no-f1.enable = true;
+                  no-telemetry.enable = true;
+                  read-all.enable = true;
+                  silent-typing.enable = true;
+                  desktop-themes = {
+                    enable = true;
+                    theme = "file:stylix.theme.css";
+                  };
+                  # Uses the desktop's Stylix font families.
+                  fonts.enable = true;
+                };
+                # Phoenix has no Vencord theming; Sunbird's Mana engine
+                # applies the same Stylix palette from a .theme.css file.
+                themes.stylix = pkgs.writeText "stylix.theme.css" config.stylix.targets.nixcord.themeBody;
+              };
+              userPlugins = {
+                fonts = sunbirdFonts;
+              };
+            };
+          };
         };
 
         config = {
           plugins = {
             alwaysExpandRoles.enable = true;
             alwaysTrust.enable = true;
-            # autoJumpToMessage.enable = true;
-            anonymiseFileNames = {
-              enable = true;
-              method = 2;
-            };
             autoZipper.enable = true;
             betterRoleDot.enable = true;
             betterYouTubeEmbeds.enable = true;
@@ -94,7 +153,7 @@
           ];
         };
         Service = {
-          ExecStart = "${config.programs.nixcord.finalPackage.discord}/bin/discord";
+          ExecStart = lib.getExe config.programs.nixcord.finalPackage.phoenix;
           Environment = [
             "NIXOS_OZONE_WL=1"
             "ELECTRON_OZONE_PLATFORM_HINT=wayland"
