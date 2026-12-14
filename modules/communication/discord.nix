@@ -8,6 +8,8 @@
       ...
     }:
     let
+      c = config.lib.stylix.colors.withHashtag;
+
       # Sunbird's theme engine only applies colours. Phoenix exposes fonts
       # separately, so mirror the Stylix families in a tiny plugin.
       sunbirdFonts = pkgs.writeText "sunbird-fonts.js" ''
@@ -48,6 +50,7 @@
               config = {
                 plugins = {
                   always-expand-roles.enable = true;
+                  anonymise-file-names.enable = false;
                   bigger-stream-preview.enable = true;
                   call-timer.enable = true;
                   clear-urls.enable = true;
@@ -55,8 +58,13 @@
                     enable = true;
                     theme = "file:stylix.theme.css";
                   };
+                  emoji-spam = {
+                    enable = true;
+                    words = "OK, YES, NO, GAY,HA GAY";
+                  };
                   # TODO when nitro runs out
                   fakenitro.enable = false;
+                  favorite-anything.enable = true;
                   fix-embeds.enable = true;
                   fonts.enable = true;
                   game-activity-toggle.enable = true;
@@ -65,45 +73,56 @@
                     enable = true;
                     provider = "tenor";
                   };
-                  hide-composer-buttons.enable = true;
-                  message-logger.enable = true;
+                  hide-composer-buttons = {
+                    enable = true;
+                    voice = true;
+                  };
+                  message-logger = {
+                    enable = true;
+                    keepAcrossRestarts = true;
+                  };
+                  new-guild-settings = {
+                    enable = true;
+                    hideMutedChannels = true;
+                    messages = "1";
+                  };
                   no-f1.enable = true;
                   no-telemetry.enable = true;
+                  platform-indicators = {
+                    enable = true;
+                    messageHeaders = false;
+                    showSelf = false;
+                  };
+                  quick-delete.enable = true;
                   read-all.enable = true;
+                  send-timestamps.enable = true;
+                  scroll-speed-fix.enable = true;
+                  show-me-your-name.enable = true;
                   silent-typing.enable = true;
                 };
-                # Phoenix has no Vencord theming; Sunbird's Mana engine
-                # applies the same Stylix palette from a .theme.css file.
-                themes.stylix = pkgs.writeText "stylix.theme.css" (
-                  config.stylix.targets.nixcord.themeBody
-                  + ''
+                themes.stylix = pkgs.writeText "stylix.theme.css" /* css */ ''
+                  :root {
+                    --bg-tertiary: ${c.base00};
+                    --bg-secondary: ${c.base01};
+                    --bg-primary: ${c.base00};
+                    --bg-elevated: ${c.base02};
+                    --accent-color: ${c.base0D};
+                    --text-normal: ${c.base05};
+                    --text-muted: ${c.base04};
+                    --ui-border-color: ${c.base02};
+                    --radius-scale: 1;
 
-                    /* Discord updated presence colors; keep them mapped to Stylix. */
-                    :root,
-                    .theme-dark,
-                    .theme-darker,
-                    .theme-midnight,
-                    .visual-refresh {
-                      --green-300: var(--base0B) !important;
-                      --green-400: var(--base0B) !important;
-                      --green-430: var(--base0B) !important;
-                      --green-500: var(--base0B) !important;
-                      --status-online: var(--base0B) !important;
-                    }
-
-                    rect[fill="#43a25a"],
-                    path[fill="#43a25a"],
-                    svg[fill="#43a25a"],
-                    rect[fill="#3ba55c"],
-                    path[fill="#3ba55c"],
-                    svg[fill="#3ba55c"],
-                    rect[fill="#40a258"],
-                    path[fill="#40a258"],
-                    svg[fill="#40a258"] {
-                      fill: var(--status-positive) !important;
-                    }
-                  ''
-                );
+                    --status-positive-background: ${c.base0B};
+                    --status-positive-text: ${c.base0B};
+                    --status-positive: ${c.base0B};
+                    --status-success: ${c.base0B};
+                    --status-online: ${c.base0B};
+                    --status-warning-background: ${c.base09};
+                    --status-warning: ${c.base09};
+                    --status-danger-background: ${c.base08};
+                    --status-danger: ${c.base08};
+                  }
+                '';
               };
               userPlugins = {
                 fonts = sunbirdFonts;
