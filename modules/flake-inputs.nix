@@ -22,9 +22,6 @@ in
       inputs.nixpkgs.follows = "nixpkgs";
     };
     deadlock-mod-manager = {
-      # Track the rolling nightly tag: upstream CI only pushes main-branch
-      # nightlies to deadlock-mod-manager.cachix.org, so pinning to arbitrary
-      # main commits compiles locally until that commit's build lands.
       url = "github:deadlock-mod-manager/deadlock-mod-manager/refs/tags/nightly";
     };
     home-manager = {
@@ -35,11 +32,6 @@ in
       url = "github:sandwichfarm/hyprexpo/master";
       flake = false;
     };
-    # Do not make this follow our nixpkgs. nix-alien looks libraries up in a
-    # prebuilt nix-index-database snapshot, then evaluates the package names
-    # against the nixpkgs rev pinned here and baked into each generated
-    # default.nix. Overriding it pairs our rev with an index from a different
-    # one, which upstream does not support (silent wrong/missing packages).
     nix-alien.url = "github:thiagokokada/nix-alien";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
@@ -51,13 +43,6 @@ in
     };
     nvim-config = {
       url = "github:neonvoidx/nvim/min";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    luciole = {
-      url = "git+https://github.com/noctalia-dev/luciole?shallow=1";
-    };
-    scopebuddy = {
-      url = "github:OpenGamingCollective/ScopeBuddy";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     eldritch-cursors = {

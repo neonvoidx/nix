@@ -49,7 +49,6 @@
       flake = false;
     };
     import-tree.url = "github:denful/import-tree";
-    luciole.url = "git+https://github.com/noctalia-dev/luciole?shallow=1";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     nix-alien.url = "github:thiagokokada/nix-alien";
     nix-index-database = {
@@ -64,10 +63,6 @@
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
     nvim-config = {
       url = "github:neonvoidx/nvim/min";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    scopebuddy = {
-      url = "github:OpenGamingCollective/ScopeBuddy";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sops-nix = {

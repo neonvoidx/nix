@@ -428,7 +428,6 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
 | `nix-index-database` | Fast `nix-locate` lookups |
 | `nix-versions` | Version tracking for nix commands |
 | `nvim-config` | Neovim config (neonvoidx/nvim) |
-| `scopebuddy` | ScopeBuddy driver |
 | `eldritch-cursors` | Eldritch theme cursors |
 | `flake-file` | Regenerates flake.nix from flake-inputs.nix |
 | `flake-parts` / `import-tree` | Flake module composition and automatic module discovery |

@@ -1,6 +1,8 @@
-{ inputs, ... }:
+{ ... }:
 {
-  den.aspects.scopebuddy = { host, ... }: {
+  den.aspects.scopebuddy =
+    { host, ... }:
+    {
     homeManager =
       {
         pkgs,
@@ -18,8 +20,8 @@
           SCB_GPU_DEVICE_ID = host.gpuVendorDeviceId;
         };
 
-        home.packages = [
-          inputs.scopebuddy.packages.${pkgs.stdenv.hostPlatform.system}.default
+        home.packages = with pkgs; [
+          scopebuddy
         ];
 
         xdg.configFile."scopebuddy".source =
