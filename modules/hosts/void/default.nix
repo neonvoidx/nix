@@ -50,6 +50,7 @@
           amdgpu = {
             initrd.enable = lib.mkDefault true;
             opencl.enable = true;
+            overdrive.enable = true;
           };
           firmware = [ pkgs.linux-firmware ];
           graphics = {
@@ -59,14 +60,17 @@
           steam-hardware.enable = true;
         };
 
-        services.udev.extraRules = ''
-          # Via Keyboards
-          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
-          # Sat75
-          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", ATTRS{idVendor}=="ca04", ATTRS{idProduct}=="0011", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
-          # Zoom75 Tiga
-          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", ATTRS{idVendor}=="1ea7", ATTRS{idProduct}=="cedd", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
-        '';
+        services = {
+          lact.enable = true;
+          udev.extraRules = ''
+            # Via Keyboards
+            KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
+            # Sat75
+            KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", ATTRS{idVendor}=="ca04", ATTRS{idProduct}=="0011", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
+            # Zoom75 Tiga
+            KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", ATTRS{idVendor}=="1ea7", ATTRS{idProduct}=="cedd", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
+          '';
+        };
 
         powerManagement.cpuFreqGovernor = "performance";
 
@@ -76,6 +80,7 @@
         };
 
         environment.systemPackages = with pkgs; [
+          lact
           sbctl
           amdgpu_top
           pkgsRocm.blender
