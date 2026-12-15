@@ -22,7 +22,7 @@ in
       inputs.nixpkgs.follows = "nixpkgs";
     };
     deadlock-mod-manager = {
-      url = "github:deadlock-mod-manager/deadlock-mod-manager/refs/tags/nightly";
+      url = "github:deadlock-mod-manager/deadlock-mod-manager/cachix";
     };
     home-manager = {
       url = "github:nix-community/home-manager";

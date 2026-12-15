@@ -29,7 +29,7 @@
       url = "github:spitfire05/curseforge-appimage-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    deadlock-mod-manager.url = "github:deadlock-mod-manager/deadlock-mod-manager/refs/tags/nightly";
+    deadlock-mod-manager.url = "github:deadlock-mod-manager/deadlock-mod-manager/cachix";
     den.url = "github:denful/den/refs/tags/v0.19.0";
     eldritch-cursors = {
       url = "github:eldritch-theme/cursors";

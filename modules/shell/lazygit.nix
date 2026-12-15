@@ -29,7 +29,7 @@
           };
         };
         git = {
-          skipHookPrefix = "WIP";
+          skipHookPrefixes = [ "WIP" ];
         };
         customCommands = [
           {
