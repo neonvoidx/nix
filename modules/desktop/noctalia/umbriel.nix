@@ -961,9 +961,8 @@
                   title = "^(?!SplashScreen$).+";
                 })
 
-                # Battle.net launched from Steam should remain windowed, and
-                # without the pointer confinement inherited from the game rules
-                # above (Blizzard's windows span their own child surfaces).
+                # Battle.net should stay windowed and opt out of pointer
+                # confinement and background rendering inherited from game rules.
                 {
                   match = {
                     app_id = "^steam_app_.*$";
@@ -973,6 +972,7 @@
                   default_focused = true;
                   default_floating = false;
                   confine_pointer = false;
+                  background_render = false;
                 }
                 # Battle.net wayland enabled
                 {
@@ -984,6 +984,7 @@
                   default_floating = false;
                   default_focused = true;
                   confine_pointer = false;
+                  background_render = false;
                 }
                 # FFXIV
                 (mkGameRule { title = "FINAL FANTASY XIV"; })
@@ -991,8 +992,8 @@
                 # Gamescope
                 (mkGameRule { app_id = "^gamescope$"; })
 
-                # World of Warcraft (wine)
-                (mkGameRule { app_id = "^wow.exe$"; })
+                # World of Warcraft, including Forever (Wine).
+                (mkGameRule { app_id = "^[Ww][Oo][Ww][.][Ee][Xx][Ee]$"; })
 
                 # World of Warcraft (xwayland)
                 (mkGameRule {
@@ -1013,6 +1014,7 @@
                   default_fullscreen = false;
                   default_focused = false;
                   confine_pointer = false;
+                  background_render = false;
                 }
 
                 # Battle.net whispers
@@ -1021,6 +1023,7 @@
                   default_floating = true;
                   default_focused = true;
                   confine_pointer = false;
+                  background_render = false;
                 }
                 #Bnet avatar
                 {
@@ -1030,6 +1033,7 @@
                   default_fullscreen = false;
                   default_focused = true;
                   confine_pointer = false;
+                  background_render = false;
                 }
 
                 # Battle.net
@@ -1042,6 +1046,7 @@
                   default_focused = false;
                   default_floating = false;
                   confine_pointer = false;
+                  background_render = false;
                 }
 
                 # Select avatar
@@ -1054,6 +1059,7 @@
                   default_fullscreen = false;
                   default_focused = true;
                   confine_pointer = false;
+                  background_render = false;
                 }
 
                 # Thunderbird reminders: keep them off the gaming outputs and

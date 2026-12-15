@@ -637,7 +637,12 @@
               end
 
               local floating_rule = rule_with_defaults({ float = true, max_size = floating_max_size })
-              local game_rule = rule_with_defaults({ workspace = "11", fullscreen = true, content = "game" })
+              local game_rule = rule_with_defaults({
+                workspace = "11",
+                fullscreen = true,
+                content = "game",
+                render_unfocused = true,
+              })
               local battlenet_rule = rule_with_defaults({
                 float = false,
                 fullscreen = false,
@@ -646,6 +651,7 @@
                 suppress_event = "fullscreen activatefocus",
                 content = "window",
                 confine_pointer = false,
+                render_unfocused = false,
               })
 
               hl.window_rule({ name = "suppress-initial-maximize", match = { class = ".*" }, suppress_event = "maximize" })
@@ -723,6 +729,7 @@
               hl.window_rule({ name = "godot_all", match = { class = "Godot" }, workspace = "6", float = true })
               floating_rule("godot_game", { title = ".*(DEBUG).*", initial_title = "Godot" }, {
                 workspace = "11",
+                render_unfocused = true,
               })
               hl.window_rule({
                 name = "godot_float",
@@ -735,6 +742,7 @@
               hl.window_rule({
                 name = "game-defaults",
                 match = { content = "game" },
+                render_unfocused = true,
                 confine_pointer = true,
                 fullscreen = true,
                 no_blur = true,
@@ -771,12 +779,18 @@
                 center = true,
                 fullscreen = false,
                 workspace = "11",
+                render_unfocused = false,
               })
               game_rule("proton-game", { xdg_tag = "^proton-game$" })
               game_rule("ffxiv", { title = "FINAL FANTASY XIV" }, {
                 float = false,
               })
-              hl.window_rule({ name = "gamescopegames", match = { class = "gamescope" }, workspace = "11" })
+              hl.window_rule({
+                name = "gamescopegames",
+                match = { class = "gamescope" },
+                workspace = "11",
+                render_unfocused = true,
+              })
               local function wow_rule(name, match)
                 hl.window_rule({
                   name = name,
@@ -786,6 +800,7 @@
                   fullscreen = true,
                   suppress_event = "fullscreen",
                   content = "game",
+                  render_unfocused = true,
                   no_max_size = true,
                   no_anim = true,
                   no_shadow = true,
@@ -808,6 +823,7 @@
               hl.window_rule({
                 name = "bnetgifts",
                 match = { class = "steam_app_0", title = "Gifts" },
+                render_unfocused = false,
                 float = true,
                 fullscreen = false,
                 fullscreen_state = "0 0",
@@ -817,6 +833,7 @@
               hl.window_rule({
                 name = "bnetwhispers",
                 match = { title = "Battle.net.*Chats and Groups" },
+                render_unfocused = false,
                 float = true,
                 fullscreen = false,
                 fullscreen_state = "0 0",
@@ -837,6 +854,7 @@
               hl.window_rule({
                 name = "bnetsettings",
                 match = { title = "Battle.net Settings", class = "steam_app_.*" },
+                render_unfocused = false,
                 pin = true,
               })
 
