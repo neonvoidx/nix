@@ -61,7 +61,29 @@
         };
 
         services = {
-          lact.enable = true;
+          lact = {
+            enable = true;
+            settings = {
+              version = 7;
+              daemon = {
+                log_level = "info";
+                admin_group = "wheel";
+                disable_clocks_cleanup = false;
+              };
+              apply_settings_timer = 5;
+              gpus."1002:7550-1EAE:8811-0000:03:00.0" = {
+                fan_control_enabled = false;
+                pmfw_options = {
+                  zero_rpm = true;
+                  zero_rpm_threshold = 50;
+                };
+                power_cap = 289.0;
+                performance_level = "auto";
+                current_profile = null;
+                auto_switch_profiles = false;
+              };
+            };
+          };
           udev.extraRules = ''
             # Via Keyboards
             KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
