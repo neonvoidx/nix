@@ -11,7 +11,7 @@ socket="${XDG_RUNTIME_DIR:?}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?}/.socket2.sock
 last_pair=""
 
 layout_pair() {
-  local monitor clients pair discord spotify discord_y spotify_y width height restore_address selector
+  local monitor clients pair discord spotify discord_selector spotify_selector
   monitor="$("$hyprctl_bin" -j monitors | jq -r --arg name "$portrait_output" '.[] | select(.name == $name) | .id')"
   if [[ -z "$monitor" ]]; then
     last_pair=""
@@ -25,7 +25,7 @@ layout_pair() {
           (.class == "discord" or .class == "com.discord.libdiscord")
         else .class == $app end)
         and (.mapped != false) and ((.hidden // false) | not) and ((.floating // false) | not)
-        and (.title // "") != "Discord Popout")]
+        and (.title // "") != "Discord Popout" and (.initialTitle // "") != "Discord Popout")]
       | max_by(.size[0] * .size[1]) | .address // empty;
     [main_window("discord"), main_window("spotify")] | @tsv
   ' <<< "$clients")" || return 1
@@ -36,28 +36,36 @@ layout_pair() {
   fi
   [[ "$pair" != "$last_pair" ]] || return 0
 
-  read -r discord_y spotify_y width height < <(jq -r --arg discord "$discord" --arg spotify "$spotify" '
-    (.[] | select(.address == $discord)) as $d |
-    (.[] | select(.address == $spotify)) as $s |
-    [$d.at[1], $s.at[1], $d.size[0], (($d.size[1] + $s.size[1]) * 0.75 | floor)] | @tsv
-  ' <<< "$clients")
-  selector="$(jq -nr --arg address "address:$discord" '$address | @json')"
-  restore_address=""
-  if (( discord_y > spotify_y )); then
-    restore_address="$("$hyprctl_bin" -j activewindow | jq -r '.address // empty')"
-    "$hyprctl_bin" dispatch "hl.dsp.window.move({ direction = \"up\", window = $selector })" >/dev/null || return 1
-  fi
-  "$hyprctl_bin" dispatch "hl.dsp.window.resize({ x = $width, y = $height, relative = false, window = $selector })" >/dev/null || return 1
-  if [[ -n "$restore_address" ]]; then
-    selector="$(jq -nr --arg address "address:$restore_address" '$address | @json')"
-    "$hyprctl_bin" dispatch "hl.dsp.focus({ window = $selector })" >/dev/null || true
-  fi
+  # scrolling_width sets each row's height when it maps. A directional
+  # move would merge rows. Swap whole columns (l = previous, even when
+  # scrolling down), using the live goal positions in one compositor call.
+  discord_selector="$(jq -nr --arg address "address:$discord" '$address | @json')"
+  spotify_selector="$(jq -nr --arg address "address:$spotify" '$address | @json')"
+  "$hyprctl_bin" eval "
+    local discord = hl.get_window($discord_selector)
+    local spotify = hl.get_window($spotify_selector)
+    if not discord or not spotify or discord.at.y <= spotify.at.y then return end
+    local ws = discord.workspace
+    if not ws or ws.id ~= 13 or not spotify.workspace or spotify.workspace.id ~= 13 then return end
+    local previous = hl.get_active_window()
+    local monitor = hl.get_active_monitor()
+    hl.dispatch(hl.dsp.focus({ window = discord }))
+    local focused = hl.get_active_window()
+    if focused and focused.address == discord.address then
+      hl.dispatch(hl.dsp.layout('swapcol l'))
+    end
+    if previous then
+      hl.dispatch(hl.dsp.focus({ window = previous }))
+    elseif monitor then
+      hl.dispatch(hl.dsp.focus({ monitor = monitor }))
+    end
+  " >/dev/null || return 1
   last_pair="$pair"
 }
 
 while IFS= read -r event; do
   case "$event" in
-    initial|openwindow\>\>*|closewindow\>\>*|movewindowv2\>\>*|monitoraddedv2\>\>*|configreloaded\>\>*)
+    initial|openwindow\>\>*|closewindow\>\>*|movewindowv2\>\>*|monitoraddedv2\>\>*|moveworkspacev2\>\>*|configreloaded\>\>*)
       layout_pair || exit 1 ;;
   esac
 done < <(printf 'initial\n'; exec socat -u "UNIX-CONNECT:$socket" -)

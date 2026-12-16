@@ -28,8 +28,20 @@
           ...
         }:
         let
-          # Use upstream packaging with this system's nixpkgs Hyprland.
-          hyprexpo = pkgs.callPackage "${inputs.hyprexpo}/default.nix" { };
+          # Build against the same Hyprland headers and ABI as the NixOS session.
+          scrolloverview = pkgs.hyprlandPlugins.mkHyprlandPlugin (finalAttrs: {
+            pluginName = "scrolloverview";
+            version = inputs.scrolloverview.shortRev;
+            src = inputs.scrolloverview;
+            dontUseCmakeConfigure = true;
+            SCROLLOVERVIEW_BUILD_VERSION = finalAttrs.version;
+            installPhase = ''
+              runHook preInstall
+              install -Dm755 scrolloverview.so "$out/lib/libscrolloverview.so"
+              runHook postInstall
+            '';
+            meta.description = "Scrollable workspace overview for Hyprland";
+          });
 
           isMultiMonitor = host.isMultiMonitor or false;
           scriptsDir = "${config.xdg.configHome}/hypr/scripts";
@@ -155,7 +167,7 @@
             # NixOS owns the compositor and matching portal from locked nixpkgs.
             package = null;
             portalPackage = null;
-            plugins = [ hyprexpo ];
+            plugins = [ scrolloverview ];
             # StreamController and other session services need the current outputs.
             systemd.variables = [
               "DISPLAY"
@@ -200,43 +212,6 @@
               -- Monitor helpers
               -- -----------------------------------------------------------------------
 
-              local function is_monitor_active(name)
-                local monitors = hl.get_monitors()
-                if not monitors then
-                  return false
-                end
-                for _, m in ipairs(monitors) do
-                  if m.name == name then
-                    return true
-                  end
-                end
-                return false
-              end
-
-              local function move_ws_from_hdmi(ws_id)
-                if ws_id == 13 then
-                  return
-                end
-                local target
-                if ws_id == 2 or ws_id == 12 then
-                  target = secondary_monitor
-                else
-                  target = is_monitor_active(default_monitor) and default_monitor or secondary_monitor
-                end
-                hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(ws_id), monitor = target, follow = false }))
-              end
-
-              local function get_ws_monitor(ws)
-                if not ws then
-                  return nil
-                end
-                local m = ws.monitor
-                if type(m) == "table" then
-                  return m.name
-                end
-                return m
-              end
-
               local function warp_cursor_to_center()
                 local monitors = hl.get_monitors()
                 if monitors then
@@ -280,42 +255,36 @@
               -- Workspace Rules
               -- -----------------------------------------------------------------------
 
-              -- Keep numeric IDs stable for bindings, saved state, and monitor scripts.
+              -- Reserve the original monitor defaults for startup and resume. Other
+              -- slots are created on demand by Hyprland's monitor-relative selectors.
               if multi_monitor then
                 hl.workspace_rule({ workspace = "1", monitor = default_monitor, default = true })
                 hl.workspace_rule({ workspace = "2", monitor = secondary_monitor, default = true })
-                hl.workspace_rule({ workspace = "3", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "4", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "5", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "6", monitor = default_monitor, layout = "floating" })
-                hl.workspace_rule({ workspace = "7", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "8", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "9", monitor = default_monitor })
-                hl.workspace_rule({ workspace = "10", default_name = "s", monitor = default_monitor })
-                hl.workspace_rule({
-                  workspace = "11",
-                  default_name = "g",
-                  monitor = default_monitor,
-                  no_rounding = true,
-                  decorate = false,
-                  no_border = true,
-                  no_shadow = true,
-                })
-                hl.workspace_rule({ workspace = "12", default_name = "t", monitor = secondary_monitor })
-                hl.workspace_rule({
-                  workspace = "13",
-                  default_name = "d",
-                  monitor = (portrait_monitor ~= "" and portrait_monitor or default_monitor),
-                  default = true,
-                  layout = "master",
-                  layout_opts = { orientation = "top" },
-                })
-              else
-                hl.workspace_rule({ workspace = "10", default_name = "s" })
-                hl.workspace_rule({ workspace = "11", default_name = "g" })
-                hl.workspace_rule({ workspace = "12", default_name = "t" })
-                hl.workspace_rule({ workspace = "13", default_name = "d" })
+                for id = 3, 12 do
+                  hl.workspace_rule({ workspace = tostring(id), monitor = default_monitor })
+                end
               end
+              if portrait_monitor ~= "" then
+                hl.workspace_rule({ workspace = "13", default_name = "d", monitor = portrait_monitor, default = true })
+                hl.workspace_rule({ workspace = "m[" .. portrait_monitor .. "]", layout_opts = { direction = "down" } })
+              end
+
+              -- Toggle first so an empty pad is visible when its client maps. Startup
+              -- and background windows use silent rules and never toggle a pad open.
+              local function toggle_pad(name)
+                hl.dispatch(hl.dsp.workspace.toggle_special(name))
+                local pad = hl.get_active_special_workspace()
+                if pad and pad.addressable_name == "special:" .. name and pad.is_empty then
+                  hl.exec_cmd(name)
+                end
+              end
+
+              local app_actions = {
+                s = function() toggle_pad("steam") end,
+                t = function() toggle_pad("thunderbird") end,
+                g = hl.dsp.exec_cmd("${config.home.homeDirectory}/scripts/focus-app.sh game"),
+                d = hl.dsp.exec_cmd("${config.home.homeDirectory}/scripts/focus-app.sh app discord '^Discord Popout$'"),
+              }
 
               -- -----------------------------------------------------------------------
               -- 1. Applications
@@ -395,79 +364,59 @@
                 end
                 hl.dispatch(hl.dsp.window.center({ window = window }))
               end, { description = "Toggle floating" })
-              hl.bind(mod .. " + f", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Toggle maximize" })
+              hl.bind(mod .. " + f", hl.dsp.layout("colresize 1.0"), { description = "Full column width" })
               hl.bind(mod .. " + SHIFT + f", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Toggle fullscreen" })
-              hl.bind(mod .. " + c", hl.dsp.window.center(), { description = "Center window" })
-              hl.bind("ALT + TAB", hl.dsp.focus({ workspace = "previous" }), { description = "Focus previous workspace" })
-              hl.bind(mod .. " + TAB", function()
-                hl.plugin.hyprexpo.expo("toggle all")
-              end, { description = "Workspace overview" })
-
-              hl.config({
-                plugin = {
-                  hyprexpo = {
-                    overview_mode = "auto",
-                    columns = 4,
-                    dynamic_grid = 1,
-                    fill_gaps = 0,
-                    skip_empty = 1,
-                    show_workspace_names = 1,
-                    workspace_method = "center current",
-                    gaps_in = 12,
-                    gaps_out = 12,
-                    tile_rounding = 8,
-                    bg_col = "rgb(212337)",
-                    label_enable = 1,
-                    label_text_mode = "token",
-                    label_color_default = "rgb(37f499)",
-                    label_color_current = "rgb(37f499)",
-                    label_color_focus = "rgb(04d1f9)",
-                    label_color_hover = "rgb(a48cf2)",
-                    label_bg_enable = 1,
-                    show_workspace_numbers = 1,
-                    border_width = 3,
-                    border_color = "rgb(a48cf2)",
-                    border_color_current = "rgb(37f499)",
-                    border_color_focus = "rgb(04d1f9)",
-                    border_color_hover = "rgb(a48cf2)",
-                    keynav_enable = 1,
-                    keynav_wrap_h = 0,
-                    keynav_wrap_v = 0,
-                    -- Let the submap handle explicit workspace-ID shortcuts.
-                    number_key_mode = "passthrough",
-                  },
-                },
-              })
+              hl.bind(mod .. " + c", hl.dsp.layout("center"), { description = "Center column" })
+              hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold"), { description = "Window switcher" })
 
               -- -----------------------------------------------------------------------
               -- 3. Workspace Overview
               -- -----------------------------------------------------------------------
 
-              hl.define_submap("hyprexpo", function()
-                hl.bind(mod .. " + TAB", function()
-                  hl.plugin.hyprexpo.expo("toggle all")
-                end, { description = "Workspace overview" })
-                hl.bind("escape", function()
-                  hl.plugin.hyprexpo.expo("cancel")
-                end, { description = "Close workspace overview" })
-                hl.bind("return", function()
-                  hl.plugin.hyprexpo.kb_confirm()
-                end, { description = "Confirm overview selection" })
-                -- Native workspace focus also reaches other monitors' overviews.
-                local function select_workspace(workspace)
-                  hl.plugin.hyprexpo.expo("cancel")
-                  hl.dispatch(hl.dsp.focus({ workspace = tostring(workspace) }))
+              hl.config({
+                plugin = {
+                  scrolloverview = {
+                    -- Stack workspaces across the scrolling axis. Rotated outputs
+                    -- show workspaces side by side, preserving their vertical rows.
+                    layout = "auto",
+                    workspace_gap = 12,
+                  },
+                },
+              })
+
+              local function toggle_overview()
+                hl.plugin.scrolloverview.overview("toggle all")
+              end
+              hl.bind(mod .. " + TAB", toggle_overview, { description = "Workspace overview" })
+
+              hl.define_submap("scrolloverview", function()
+                local function close_overview()
+                  hl.plugin.scrolloverview.overview("off")
                 end
+                local function confirm_selection()
+                  hl.plugin.scrolloverview.overview("select")
+                  hl.plugin.scrolloverview.window("select")
+                  close_overview()
+                end
+                hl.bind(mod .. " + TAB", toggle_overview, { description = "Workspace overview" })
+                hl.bind("escape", close_overview, { description = "Close workspace overview" })
+                hl.bind("return", confirm_selection, { description = "Confirm overview selection" })
+                hl.bind("mouse:272", confirm_selection, { mouse = true })
+
+                -- Absolute workspace IDs can also reach the other outputs.
                 for workspace = 1, 10 do
                   hl.bind(tostring(workspace % 10), function()
-                    select_workspace(workspace)
+                    close_overview()
+                    hl.dispatch(hl.dsp.focus({ workspace = tostring(workspace) }))
                   end, { description = "Select workspace " .. workspace })
                 end
-                for key, workspace in pairs({ s = 10, g = 11, t = 12, d = 13 }) do
+                for key, action in pairs(app_actions) do
                   hl.bind(key, function()
-                    select_workspace(workspace)
-                  end, { description = "Select workspace " .. workspace })
+                    close_overview()
+                    hl.dispatch(action)
+                  end)
                 end
+
                 for key, direction in pairs({
                   h = "left",
                   Left = "left",
@@ -479,7 +428,7 @@
                   Right = "right",
                 }) do
                   hl.bind(key, function()
-                    hl.plugin.hyprexpo.kb_focus(direction)
+                    hl.plugin.scrolloverview.navigate(direction)
                   end, { repeating = true, description = "Focus overview " .. direction })
                 end
               end)
@@ -488,27 +437,87 @@
               -- 4. Focus And Layout
               -- -----------------------------------------------------------------------
 
-              for key, direction in pairs({
-                h = "left",
-                j = "down",
-                k = "up",
-                l = "right",
-              }) do
+              -- Count distinct columns on the requested side, including offscreen
+              -- ones. On portrait outputs the primary axis is vertical.
+              local function columns_to_edge(window, first)
+                local axis = window.monitor.name == portrait_monitor and "y" or "x"
+                local origin = window.at[axis]
+                local edge, count, seen = window, 0, {}
+                for _, other in ipairs(window.workspace:get_windows()) do
+                  if other.mapped and not other.hidden and not other.floating then
+                    local pos = other.at[axis]
+                    local on_side = (first and pos < origin) or (not first and pos > origin)
+                    if on_side and not seen[pos] then
+                      seen[pos] = true
+                      count = count + 1
+                      if (first and pos < edge.at[axis]) or (not first and pos > edge.at[axis]) then
+                        edge = other
+                      end
+                    end
+                  end
+                end
+                return count, edge
+              end
+
+              local function column_edge(first, move)
+                local w = hl.get_active_window()
+                if not w or w.floating then return end
+                local count, edge = columns_to_edge(w, first)
+                if move then
+                  for _ = 1, count do
+                    hl.dispatch(hl.dsp.layout(first and "swapcol l" or "swapcol r"))
+                  end
+                else
+                  hl.dispatch(hl.dsp.focus({ window = edge }))
+                end
+              end
+
+              -- Hyprland's directional move merges adjacent columns. Swap columns
+              -- along the scrolling axis and reserve merging for Ctrl+H/L.
+              local function move_direction(direction)
+                local w = hl.get_active_window()
+                if not w then return end
+                local vertical = w.monitor.name == portrait_monitor
+                if not w.floating and vertical == (direction == "up" or direction == "down") then
+                  local first = direction == "left" or direction == "up"
+                  if columns_to_edge(w, first) > 0 then
+                    hl.dispatch(hl.dsp.layout(first and "swapcol l" or "swapcol r"))
+                    return
+                  end
+                end
+                hl.dispatch(hl.dsp.window.move({ direction = direction }))
+              end
+
+              for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+                local monitor = direction:sub(1, 1)
+                local arrow = direction:gsub("^.", string.upper)
                 hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = direction }), { description = "Focus window " .. direction, repeating = true })
-                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Move focused window " .. direction, repeating = true })
+                hl.bind(mod .. " + SHIFT + " .. key, function() move_direction(direction) end, { description = "Move window " .. direction, repeating = true })
+                for _, shortcut in ipairs({ arrow, "ALT + " .. key }) do
+                  hl.bind(mod .. " + " .. shortcut, hl.dsp.focus({ monitor = monitor }), { description = "Focus monitor " .. direction, repeating = true })
+                end
+                hl.bind(mod .. " + SHIFT + " .. arrow, hl.dsp.window.move({ monitor = monitor }), { description = "Move to monitor " .. direction, repeating = true })
               end
 
-              -- Arrow keys focus monitors directly; Shift+arrows still move windows.
-              for key, direction in pairs({ Left = "left", Right = "right", Up = "up", Down = "down" }) do
-                hl.bind(mod .. " + " .. key, hl.dsp.focus({ monitor = direction:sub(1, 1) }), { description = "Focus monitor " .. direction, repeating = true })
-                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Move focused window to monitor " .. direction, repeating = true })
+              for key, first in pairs({ BackSpace = true, a = false }) do
+                local label = first and "first" or "last"
+                hl.bind(mod .. " + " .. key, function() column_edge(first, false) end, { description = "Focus " .. label .. " column" })
+                hl.bind(mod .. " + SHIFT + " .. key, function() column_edge(first, true) end, { description = "Move column to " .. label })
               end
 
-              hl.bind(mod .. " + m", hl.dsp.layout("swapwithmaster"), { description = "Swap with master" })
-              hl.bind(mod .. " + i", hl.dsp.layout("addmaster"), { description = "Add master" })
-              hl.bind(mod .. " + r", hl.dsp.submap("resize"), { description = "Resize mode" })
-              hl.bind(mod .. " + equal", hl.dsp.layout("mfact +0.05"), { description = "Grow master", repeating = true })
-              hl.bind(mod .. " + minus", hl.dsp.layout("mfact -0.05"), { description = "Shrink master", repeating = true })
+              hl.bind(mod .. " + CTRL + h", hl.dsp.layout("consume_or_expel prev"), { description = "Join or split left", repeating = true })
+              hl.bind(mod .. " + CTRL + l", hl.dsp.layout("consume_or_expel next"), { description = "Join or split right", repeating = true })
+              hl.bind(mod .. " + p", function()
+                local w = hl.get_active_window()
+                if not w then return end
+                if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "set" })) end
+                hl.dispatch(hl.dsp.window.pin({ action = "toggle" }))
+              end, { description = "Toggle pinned" })
+              hl.bind(mod .. " + r", hl.dsp.layout("colresize +conf"), { description = "Next column size" })
+              hl.bind(mod .. " + SHIFT + r", hl.dsp.layout("colresize -conf"), { description = "Previous column size" })
+              hl.bind(mod .. " + equal", hl.dsp.layout("colresize +0.05"), { description = "Grow column", repeating = true })
+              hl.bind(mod .. " + minus", hl.dsp.layout("colresize -0.05"), { description = "Shrink column", repeating = true })
+
               hl.bind(mod .. " + mouse:272", function()
                 local w = hl.get_active_window()
                 if w then
@@ -525,46 +534,37 @@
               -- 5. Workspaces
               -- -----------------------------------------------------------------------
 
-              for workspace = 1, 10 do
-                local key = tostring(workspace % 10)
-                hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = tostring(workspace) }), { description = "Focus workspace " .. workspace })
-                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }), { description = "Move window to workspace " .. workspace })
+              for index = 1, 10 do
+                local key = tostring(index % 10)
+                local workspace = "r~" .. index
+                hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = workspace }), { description = "Focus local workspace " .. index })
+                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }), { description = "Move to local workspace " .. index })
               end
-              hl.bind(mod .. " + d", function()
-                -- Electron Discord and Discord Phoenix (com.discord.libdiscord)
-                -- share this keybind. Prefer the main window, then any
-                -- non-popout window, then the Discord workspace.
-                local wins = hl.get_windows()
-                local fallback = nil
-                if wins then
-                  for _, w in ipairs(wins) do
-                    if w.class == "discord" or w.class == "com.discord.libdiscord" then
-                      if w.initial_title == "Discord" then
-                        hl.dispatch(hl.dsp.focus({ window = w }))
-                        return
-                      end
-                      if w.initial_title ~= "Discord Popout" and not fallback then
-                        fallback = w
-                      end
-                    end
-                  end
-                end
-                if fallback then
-                  hl.dispatch(hl.dsp.focus({ window = fallback }))
-                  return
-                end
-                hl.dispatch(hl.dsp.focus({ workspace = "13" }))
-              end, { description = "Discord" })
-              hl.bind(mod .. " + s", hl.dsp.focus({ workspace = "10" }), { description = "Steam workspace" })
-              hl.bind(mod .. " + g", hl.dsp.focus({ workspace = "11" }), { description = "Games workspace" })
-              hl.bind(mod .. " + t", hl.dsp.focus({ workspace = "12" }), { description = "Thunderbird workspace" })
+              hl.bind(mod .. " + d", app_actions.d, { description = "Focus Discord" })
+              hl.bind(mod .. " + g", app_actions.g, { description = "Focus game" })
+              hl.bind(mod .. " + s", app_actions.s, { description = "Toggle Steam" })
+              hl.bind(mod .. " + t", app_actions.t, { description = "Toggle Thunderbird" })
+              hl.bind(mod .. " + grave", hl.dsp.focus({ workspace = "previous_per_monitor" }), { description = "Last workspace" })
 
-              hl.bind(mod .. " + SHIFT + d", hl.dsp.window.move({ workspace = 13 }), { description = "Move window to Discord" })
-              hl.bind(mod .. " + SHIFT + s", hl.dsp.window.move({ workspace = 10 }), { description = "Move window to Steam workspace" })
-              hl.bind(mod .. " + SHIFT + g", hl.dsp.window.move({ workspace = 11 }), { description = "Move window to Games workspace" })
-              hl.bind(mod .. " + SHIFT + t", hl.dsp.window.move({ workspace = 12 }), { description = "Move window to Thunderbird workspace" })
-              hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
-              hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
+              for key, previous in pairs({ Home = true, End = false }) do
+                local workspace = previous and "r-1" or "r+1"
+                local label = previous and "previous" or "next"
+                hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = workspace }), { description = "Focus " .. label .. " workspace", repeating = true })
+                hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }), { description = "Move to " .. label .. " workspace", repeating = true })
+
+                local wheel = previous and "mouse_up" or "mouse_down"
+                local side = previous and "left" or "right"
+                hl.bind(mod .. " + " .. wheel, hl.dsp.layout("focus " .. side), { description = "Focus window " .. side })
+                hl.bind(mod .. " + mouse_" .. side, hl.dsp.focus({ direction = side }), { description = "Focus window or output " .. side })
+                hl.bind(mod .. " + CTRL + " .. wheel, function()
+                  local before = hl.get_active_window()
+                  if before then hl.dispatch(hl.dsp.layout(previous and "focus up" or "focus down")) end
+                  local after = hl.get_active_window()
+                  if not before or not after or before.address == after.address then
+                    hl.dispatch(hl.dsp.focus({ workspace = workspace }))
+                  end
+                end, { description = "Focus window or " .. label .. " workspace" })
+              end
 
               -- -----------------------------------------------------------------------
               -- 6. Media And Screenshots
@@ -598,22 +598,6 @@
               hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { description = "Brightness down", repeating = true })
 
               -- -----------------------------------------------------------------------
-              -- 7. Resize Mode
-              -- -----------------------------------------------------------------------
-
-              hl.define_submap("resize", function()
-                hl.bind("escape", hl.dsp.submap("reset"), { description = "Exit resize mode" })
-                hl.bind("right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { description = "Resize right", repeating = true })
-                hl.bind("left", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { description = "Resize left", repeating = true })
-                hl.bind("up", hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { description = "Resize up", repeating = true })
-                hl.bind("down", hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { description = "Resize down", repeating = true })
-                hl.bind("l", hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { description = "Resize right", repeating = true })
-                hl.bind("h", hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { description = "Resize left", repeating = true })
-                hl.bind("k", hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { description = "Resize up", repeating = true })
-                hl.bind("j", hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { description = "Resize down", repeating = true })
-              end)
-
-              -- -----------------------------------------------------------------------
               -- Window Rules
               -- -----------------------------------------------------------------------
 
@@ -637,8 +621,9 @@
               end
 
               local floating_rule = rule_with_defaults({ float = true, max_size = floating_max_size })
+              -- Target the current regular workspace even when launching from Steam's pad.
               local game_rule = rule_with_defaults({
-                workspace = "11",
+                workspace = "r+0",
                 fullscreen = true,
                 content = "game",
                 render_unfocused = true,
@@ -647,7 +632,7 @@
                 float = false,
                 fullscreen = false,
                 fullscreen_state = "0 0",
-                workspace = "10 silent",
+                workspace = "r+0 silent",
                 suppress_event = "fullscreen activatefocus",
                 content = "window",
                 confine_pointer = false,
@@ -683,12 +668,21 @@
                 pin = true,
               })
               hl.window_rule({ name = "hyprpopup", match = { class = "hyprland-dialog" }, pin = true })
+              hl.window_rule({ name = "luciole", match = { class = "^dev[.]noctalia[.]luciole$" }, scrolling_width = 0.5 })
+
+              local thunderbird = "^(thunderbird|org[.]mozilla[.]Thunderbird)$"
               hl.window_rule({
                 name = "thunderbird",
-                match = { class = "thunderbird", title = ".* - Mozilla Thunderbird$" },
-                workspace = "12 silent",
+                match = { class = thunderbird, title = "negative:.*Reminder.*" },
+                workspace = "special:thunderbird silent",
                 suppress_event = "activatefocus",
               })
+              hl.window_rule({
+                name = "thunderbird-compose",
+                match = { class = thunderbird, title = ".* - Thunderbird$" },
+                float = false,
+              })
+
               hl.window_rule({
                 name = "xwaylandhelper",
                 match = { xwayland = true, title = "^$", class = "^$", initial_class = "^$", initial_title = "^$" },
@@ -697,38 +691,37 @@
                 no_blur = true,
                 suppress_event = "activatefocus",
               })
-              hl.window_rule({ name = "discord", match = { class = "discord" }, workspace = "13 silent" })
-              hl.window_rule({
-                name = "discord-popout",
-                match = { class = "discord", initial_title = "Discord Popout" },
-                workspace = "2 silent",
-              })
-              -- Discord Phoenix reports com.discord.libdiscord as its class.
-              hl.window_rule({
-                name = "discord-phoenix",
-                match = { class = "^com\\.discord\\.libdiscord$" },
-                workspace = "13 silent",
-              })
-              hl.window_rule({
-                name = "discord-phoenix-popout",
-                match = { class = "^com\\.discord\\.libdiscord$", initial_title = "Discord Popout" },
-                workspace = "2 silent",
-              })
+              if portrait_monitor ~= "" then
+                -- In a down-scrolling workspace scrolling_width is a fraction of height.
+                local discord = "^(discord|com[.]discord[.]libdiscord)$"
+                hl.window_rule({
+                  name = "discord",
+                  match = { class = discord, initial_title = "negative:Discord Popout" },
+                  workspace = "13 silent",
+                  scrolling_width = 0.75,
+                })
+                hl.window_rule({
+                  name = "discord-popout",
+                  match = { class = discord, initial_title = "Discord Popout" },
+                  workspace = "2 silent",
+                })
+                hl.window_rule({
+                  name = "spotify",
+                  match = { class = "spotify" },
+                  workspace = "13 silent",
+                  scrolling_width = 0.25,
+                })
+              end
               hl.window_rule({
                 name = "streamcontroller",
                 match = { class = "com.core447.StreamController" },
                 workspace = "special:streamcontroller silent",
               })
-              if multi_monitor then
-                hl.window_rule({ name = "spotify", match = { class = "spotify" }, workspace = "13 silent" })
-              end
-              if not multi_monitor then
-                hl.window_rule({ name = "spotifyframe", match = { class = "spotify" }, workspace = "12 silent" })
-              end
 
               hl.window_rule({ name = "godot_all", match = { class = "Godot" }, workspace = "6", float = true })
               floating_rule("godot_game", { title = ".*(DEBUG).*", initial_title = "Godot" }, {
-                workspace = "11",
+                workspace = "r+0",
+                content = "game",
                 render_unfocused = true,
               })
               hl.window_rule({
@@ -742,6 +735,7 @@
               hl.window_rule({
                 name = "game-defaults",
                 match = { content = "game" },
+                workspace = "r+0",
                 render_unfocused = true,
                 confine_pointer = true,
                 fullscreen = true,
@@ -750,57 +744,49 @@
                 no_glow=true;
                 no_wobble=true;
               })
+              local steam = "^(steam|Steam)$"
+              -- Let Hyprland float Steam's menus and tooltips at their requested positions.
+              hl.window_rule({
+                name = "steam",
+                match = { class = steam, title = "negative:^notificationtoasts.*" },
+                workspace = "special:steam silent",
+                suppress_event = "activatefocus",
+              })
               hl.window_rule({
                 name = "steampopup",
                 match = { title = "Steamwebhelper" },
-                workspace = "10 silent",
+                workspace = "special:steam silent",
                 suppress_event = "activatefocus",
               })
+              floating_rule("steam-dialog", { class = steam, initial_title = "^(Special Offers|Sign in( to Steam)?)$" }, {
+                center = true,
+                pin = false,
+              })
+              -- r+0 is the current ordinary workspace even while a pad is open.
               hl.window_rule({
                 name = "steamnotification",
-                match = { class = "steam", title = "^notificationtoasts" },
+                match = { class = steam, title = "^notificationtoasts.*" },
+                workspace = "r+0 silent",
                 pin = true,
+                no_initial_focus = true,
                 suppress_event = "activatefocus",
                 float = true,
               })
-              floating_rule("steamsignin", { initial_title = "Sign in to Steam", initial_class = "steam" }, {
-                center = true,
-                suppress_event = "activatefocus",
-                workspace = "10 silent",
-              })
-              hl.window_rule({
-                name = "steam",
-                match = { class = "steam|Steam" },
-                workspace = "10 silent",
-                suppress_event = "activatefocus",
-              })
+
               game_rule("steamgames", { class = "^steam_app_.*$" })
               floating_rule("lostarksplash", { class = "^steam_app_.*$", initial_title = "SplashScreen" }, {
                 center = true,
                 fullscreen = false,
-                workspace = "11",
                 render_unfocused = false,
               })
               game_rule("proton-game", { xdg_tag = "^proton-game$" })
               game_rule("ffxiv", { title = "FINAL FANTASY XIV" }, {
                 float = false,
               })
-              hl.window_rule({
-                name = "gamescopegames",
-                match = { class = "gamescope" },
-                workspace = "11",
-                render_unfocused = true,
-              })
+              game_rule("gamescopegames", { class = "gamescope" })
               local function wow_rule(name, match)
-                hl.window_rule({
-                  name = name,
-                  match = match,
-                  monitor = default_monitor,
-                  workspace = "11",
-                  fullscreen = true,
+                game_rule(name, match, {
                   suppress_event = "fullscreen",
-                  content = "game",
-                  render_unfocused = true,
                   no_max_size = true,
                   no_anim = true,
                   no_shadow = true,
@@ -814,9 +800,7 @@
               end
               wow_rule("wow", { initial_class = "wow.exe" })
               wow_rule("wowxwayland", { initial_class = "steam_app_0", title = "World of Warcraft" })
-              game_rule("ow", { class = "overwatch.exe", initial_title = "Overwatch" }, {
-                monitor = default_monitor,
-              })
+              game_rule("ow", { class = "overwatch.exe", initial_title = "Overwatch" })
               game_rule("hytale", { title = "Hytale", class = "HytaleClient" })
 
               battlenet_rule("battlenetxwayland", { title = "^Battle.net.*" })
@@ -827,7 +811,7 @@
                 float = true,
                 fullscreen = false,
                 fullscreen_state = "0 0",
-                workspace = "10",
+                workspace = "r+0",
                 suppress_event = "fullscreen",
               })
               hl.window_rule({
@@ -837,7 +821,7 @@
                 float = true,
                 fullscreen = false,
                 fullscreen_state = "0 0",
-                workspace = "10",
+                workspace = "r+0",
                 suppress_event = "fullscreen",
               })
               hl.window_rule({
@@ -847,7 +831,7 @@
                 size = { "25", "25" },
                 move = reminder_move,
                 fullscreen = false,
-                workspace = "10 silent",
+                workspace = "r+0 silent",
                 suppress_event = "fullscreen activatefocus",
               })
               battlenet_rule("battlenet", { initial_class = "battle.net.exe" })
@@ -858,12 +842,15 @@
                 pin = true,
               })
 
-              floating_rule("thunderbird-reminder", { class = "^(thunderbird|org\\.mozilla\\.Thunderbird)$", title = "^.*Reminder.*$" }, {
+              floating_rule("thunderbird-reminder", { class = thunderbird, title = ".*Reminder.*" }, {
+                workspace = portrait_monitor ~= "" and "13 silent" or "r+0 silent",
+                no_initial_focus = true,
                 suppress_event = "activatefocus",
                 pin = true,
                 size = reminder_size,
                 move = reminder_move,
               })
+
               hl.window_rule({ name = "kittydropdown", match = { class = "kittyquick" }, float = true, pin = true })
               floating_rule("pip", { class = "firefox", title = "Picture-in-Picture" }, {
                 suppress_event = "activatefocus",
@@ -896,11 +883,12 @@
                 },
 
                 general = {
-                  gaps_in = 5,
+                  gaps_in = 4,
                   gaps_out = 8,
                   border_size = 3,
                   resize_on_border = true,
-                  layout = "master",
+                  layout = "scrolling",
+                  no_focus_fallback = true,
                   extend_border_grab_area = 3,
                   hover_icon_on_border = false,
                   col = {
@@ -919,11 +907,21 @@
                   workspace_wraparound = true,
                 },
 
-                master = {
-                  new_status = "slave",
-                  new_on_top = false,
-                  allow_small_split = false,
-                  mfact = 0.60,
+                scrolling = {
+                  column_width = 0.9,
+                  explicit_column_widths = "0.5, 0.9",
+                  fullscreen_on_one_column = false,
+                  -- Fit the hovered column even when only a sliver is visible.
+                  follow_focus = 1,
+                  follow_min_visible = 0.0,
+                  focus_fit_method = 1,
+                  wrap_focus = false,
+                  wrap_swapcol = false,
+                },
+
+                binds = {
+                  hide_special_on_workspace_change = false,
+                  scroll_event_delay = 150,
                 },
 
                 decoration = {
@@ -1065,47 +1063,11 @@
               end
 
               hl.on("window.title", float_bitwarden_popup)
-
-              hl.on("window.open", function(w)
-                float_bitwarden_popup(w)
-
-                local ws = w.workspace
-                if multi_monitor and ws and get_ws_monitor(ws) == portrait_monitor and ws.id ~= 13 then
-                  move_ws_from_hdmi(ws.id)
-                end
-              end)
-
-              hl.on("window.move_to_workspace", function(w, ws)
-                if multi_monitor and ws and get_ws_monitor(ws) == portrait_monitor and ws.id ~= 13 then
-                  move_ws_from_hdmi(ws.id)
-                end
-              end)
-
-              hl.on("workspace.active", function(ws)
-                if not multi_monitor or not ws then
-                  return
-                end
-
-                local mon = get_ws_monitor(ws)
-                if mon == portrait_monitor and ws.id ~= 13 then
-                  move_ws_from_hdmi(ws.id)
-                end
-              end)
+              hl.on("window.open", float_bitwarden_popup)
 
               hl.on("monitor.added", function()
-                if not multi_monitor then
-                  return
-                end
-                local workspaces = hl.get_workspaces()
-                if not workspaces then
-                  return
-                end
-                for _, ws in ipairs(workspaces) do
-                  local mon = get_ws_monitor(ws)
-                  if mon == portrait_monitor and ws.id ~= 13 then
-                    move_ws_from_hdmi(ws.id)
-                  end
-                end
+                if not multi_monitor then return end
+
                 -- Delayed full restore to catch workspaces Hyprland shuffles
                 -- onto wrong monitors after all monitors settle (session-lock
                 -- restore, post-resume reallocation, etc.).
@@ -1125,9 +1087,9 @@
                   hl.exec_cmd("xrandr --output " .. default_monitor .. " --primary")
                 end
                 -- Steam is started by its session service after environment import.
-                hl.exec_cmd("firefox", { workspace = "2 silent" })
-                hl.exec_cmd("spotify", { workspace = multi_monitor and "13 silent" or "12 silent" })
-                hl.exec_cmd("thunderbird", { workspace = "12 silent" })
+                hl.exec_cmd("firefox", multi_monitor and { workspace = "2 silent" } or {})
+                hl.exec_cmd("spotify", portrait_monitor ~= "" and { workspace = "13 silent" } or {})
+                hl.exec_cmd("thunderbird")
               end)
             '';
           };

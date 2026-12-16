@@ -44,10 +44,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hyprexpo = {
-      url = "github:sandwichfarm/hyprexpo/master";
-      flake = false;
-    };
     import-tree.url = "github:denful/import-tree";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     nix-alien.url = "github:thiagokokada/nix-alien";
@@ -64,6 +60,10 @@
     nvim-config = {
       url = "github:neonvoidx/nvim/min";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    scrolloverview = {
+      url = "github:yayuuu/hyprland-scroll-overview/main";
+      flake = false;
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";

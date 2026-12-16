@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Move existing workspaces only; creating empty slots here bloats the overview.
-# Display names may change, but IDs 10/11/12 remain s/g/t.
+# Restore only monitor-bound slots. Leave dynamic slots and special workspaces alone.
 set -euo pipefail
 
 layout="${1:-default}"
@@ -17,11 +17,11 @@ if [[ -z "$primary" || -z "$secondary" ]]; then
   exit 1
 fi
 
-hyprctl -j workspaces | jq -r '.[] | select(.id > 0) | .id' |
+hyprctl -j workspaces | jq -r '.[] | select(.id > 0 and .id <= 13) | .id' |
   while IFS= read -r workspace; do
     if [[ "$workspace" == 13 && -n "$portrait" ]]; then
       monitor="$portrait"
-    elif [[ "$layout" == work || "$workspace" == 2 || "$workspace" == 12 ]]; then
+    elif [[ "$layout" == work || "$workspace" == 2 ]]; then
       monitor="$secondary"
     else
       monitor="$primary"

@@ -429,23 +429,6 @@
         "type": "github"
       }
     },
-    "hyprexpo": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796292493,
-        "narHash": "sha256-0j9MgnDeVgfPe0BhgnCdF1PSFhoqk559c2pMOM0GSJY=",
-        "owner": "sandwichfarm",
-        "repo": "hyprexpo",
-        "rev": "2b175fc395b60a07f31bba45af8fabe9c445b28d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sandwichfarm",
-        "ref": "master",
-        "repo": "hyprexpo",
-        "type": "github"
-      }
-    },
     "import-tree": {
       "locked": {
         "lastModified": 1763762820,
@@ -807,7 +790,6 @@
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_3",
         "home-manager": "home-manager",
-        "hyprexpo": "hyprexpo",
         "import-tree": "import-tree_2",
         "multiverse": "multiverse",
         "nix-alien": "nix-alien",
@@ -816,6 +798,7 @@
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs_4",
         "nvim-config": "nvim-config",
+        "scrolloverview": "scrolloverview",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
@@ -840,6 +823,23 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "scrolloverview": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796174196,
+        "narHash": "sha256-qDglf+W130IiLabvhaz6R0acai5+Wcg3lkxKy26RDZ0=",
+        "owner": "yayuuu",
+        "repo": "hyprland-scroll-overview",
+        "rev": "3f8df16649dc13ddf6015003f05c6739704f69d0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yayuuu",
+        "ref": "main",
+        "repo": "hyprland-scroll-overview",
         "type": "github"
       }
     },

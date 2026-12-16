@@ -22,7 +22,7 @@ while true; do
   socat -u UNIX-CONNECT:"$SOCK" - 2>/dev/null | while IFS= read -r line; do
     case "$line" in
       "workspacev2>>"*)
-        # Names such as s/g/t are labels; persist the stable ID.
+        # The portrait workspace has a display name. Persist its numeric ID.
         workspace_info="${line#workspacev2>>}"
         printf '%s' "${workspace_info%%,*}" > "$WORKSPACE_FILE"
         ;;
