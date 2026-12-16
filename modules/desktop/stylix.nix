@@ -22,7 +22,6 @@
             };
             gtk.enable = true;
             gtksourceview.enable = false;
-
           };
 
           icons = {
@@ -108,6 +107,7 @@
             neovim.enable = false;
             noctalia.enable = false;
             obsidian.enable = false;
+            river.enable = false;
             rofi.enable = false;
             spicetify.enable = false;
             yazi.enable = false;
