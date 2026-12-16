@@ -294,8 +294,6 @@
                     1.0
                   ];
                 };
-                # Spring curves here give Umbriel the same snappy, physical
-                # feel as the Hyprland setup without dropping the shader effects.
                 springs = {
                   windowIn = {
                     damping = 0.88;

@@ -798,7 +798,6 @@
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs_4",
         "nvim-config": "nvim-config",
-        "scrolloverview": "scrolloverview",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
@@ -823,23 +822,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "scrolloverview": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796174196,
-        "narHash": "sha256-qDglf+W130IiLabvhaz6R0acai5+Wcg3lkxKy26RDZ0=",
-        "owner": "yayuuu",
-        "repo": "hyprland-scroll-overview",
-        "rev": "3f8df16649dc13ddf6015003f05c6739704f69d0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "yayuuu",
-        "ref": "main",
-        "repo": "hyprland-scroll-overview",
         "type": "github"
       }
     },

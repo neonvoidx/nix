@@ -6,15 +6,11 @@ current_compositor() {
   local desktop
   desktop="$(printf '%s' "${XDG_CURRENT_DESKTOP:-}" | tr '[:upper:]' '[:lower:]')"
   case ":$desktop:" in
-    *:hyprland:*) printf '%s\n' hypr ;;
     *:umbriel:*) printf '%s\n' umbriel ;;
     ::)
-      local runtime="${XDG_RUNTIME_DIR:-/run/user/$UID}" hypr_socket umbriel_socket
-      hypr_socket="$runtime/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/.socket.sock"
+      local runtime="${XDG_RUNTIME_DIR:-/run/user/$UID}" umbriel_socket
       umbriel_socket="${UMBRIEL_SOCKET:-$runtime/umbriel-${WAYLAND_DISPLAY:-wayland-0}.sock}"
-      if [[ -S "$hypr_socket" && ! -S "$umbriel_socket" ]]; then
-        printf '%s\n' hypr
-      elif [[ -S "$umbriel_socket" && ! -S "$hypr_socket" ]]; then
+      if [[ -S "$umbriel_socket" ]]; then
         printf '%s\n' umbriel
       else
         echo "Cannot determine the active compositor" >&2

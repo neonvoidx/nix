@@ -28,10 +28,6 @@ in
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    scrolloverview = {
-      url = "github:yayuuu/hyprland-scroll-overview/main";
-      flake = false;
-    };
     nix-alien.url = "github:thiagokokada/nix-alien";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";

@@ -36,7 +36,6 @@
         rfc-reader
         seahorse
         slurp
-        socat
         tenacity
       ];
     };

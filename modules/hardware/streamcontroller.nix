@@ -9,10 +9,7 @@
             After = [
               "graphical-session.target"
             ];
-            PartOf = [
-              "umbriel-session.target"
-              "hyprland-session.target"
-            ];
+            PartOf = [ "umbriel-session.target" ];
           };
           Service = {
             ExecStart = "${pkgs.streamcontroller}/bin/streamcontroller -b";
@@ -20,10 +17,7 @@
             RestartSec = 5;
           };
           Install = {
-            WantedBy = [
-              "umbriel-session.target"
-              "hyprland-session.target"
-            ];
+            WantedBy = [ "umbriel-session.target" ];
           };
         };
       };

@@ -61,10 +61,6 @@
       url = "github:neonvoidx/nvim/min";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    scrolloverview = {
-      url = "github:yayuuu/hyprland-scroll-overview/main";
-      flake = false;
-    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

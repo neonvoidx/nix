@@ -195,10 +195,7 @@
           After = [
             "graphical-session.target"
           ];
-          PartOf = [
-            "umbriel-session.target"
-            "hyprland-session.target"
-          ];
+          PartOf = [ "umbriel-session.target" ];
         };
         Service = {
           ExecStart = lib.getExe config.programs.nixcord.finalPackage.phoenix;
@@ -210,10 +207,7 @@
           RestartSec = 3;
         };
         Install = {
-          WantedBy = [
-            "umbriel-session.target"
-            "hyprland-session.target"
-          ];
+          WantedBy = [ "umbriel-session.target" ];
         };
       };
     };

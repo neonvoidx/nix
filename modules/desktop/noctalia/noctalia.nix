@@ -61,7 +61,6 @@
                 center = lib.optionals (!isLaptop) [
                   "cat"
                   "active_window"
-                  "hypr-submap"
                 ];
                 contact_shadow = true;
                 end = [
@@ -846,7 +845,6 @@
                   "nightwatch75/file-search"
                   "icefish/phone-connect"
                   "andrewdems/printers"
-                  "k4n4t4/hypr-submap"
                   "kenn/keybind-cheatsheet"
                 ];
 
@@ -919,8 +917,6 @@
                   }
                   {
                     action = "logout";
-                    # Override Noctalia's built-in compositor exit so Hyprland
-                    # uses hyprshutdown, while preserving logout hooks/aliases.
                     command = "${homeDir}/scripts/logout-session.sh";
                     enabled = true;
                     glyph = "logout";
@@ -1076,10 +1072,6 @@
                     scroll_up = "none";
                     scroll_down = "none";
                   };
-                };
-                hypr-submap = {
-                  hide_when_default = true;
-                  type = "k4n4t4/hypr-submap:hypr-submap";
                 };
                 input_volume = {
                   capsule = true;

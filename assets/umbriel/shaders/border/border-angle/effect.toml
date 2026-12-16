@@ -2,7 +2,7 @@
 kind = "border"
 shader = "shader.glsl"
 palette = true
-# Hyprland draws its glow 8 logical pixels past the 3 px ring.
+# Leave room for the glow beyond the 3 px ring.
 padding = 8
 # umbriel_time is seconds times this multiplier; 1.0 keeps the shader's
 # ten-second full turn.

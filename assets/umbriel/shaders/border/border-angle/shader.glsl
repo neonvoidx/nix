@@ -1,7 +1,4 @@
-// A two-color gradient that rotates around the border, matching Hyprland's
-// `borderangle` loop: the entire ring is painted by the accent-primary to
-// accent-secondary blend, and its direction completes one turn every ten
-// seconds instead of orbiting two separate highlights.
+// Rotate the two-color gradient around the entire border once every ten seconds.
 vec4 border(vec2 uv) {
     vec4 native = umbriel_sample(uv);
     float ring = native.a;
@@ -22,8 +19,7 @@ vec4 border(vec2 uv) {
     float halfExtent = 0.5 * (abs(direction.x) * size.x + abs(direction.y) * size.y);
     float t = clamp(dot(p, direction) / (2.0 * max(halfExtent, 0.0001)) + 0.5, 0.0, 1.0);
 
-    // Umbriel's first two palette stops are accent_primary and accent_secondary,
-    // the pair used by the Hyprland active border.
+    // Umbriel's first two palette stops are accent_primary and accent_secondary.
     vec3 primary = umbriel_palette_at(0.0).rgb;
     vec3 secondary = umbriel_palette_at(0.25).rgb;
     vec3 color = mix(primary, secondary, t);

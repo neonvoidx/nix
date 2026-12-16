@@ -340,7 +340,6 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
       den.aspects.firefox
       den.aspects.gtk
       den.aspects.umbriel
-      den.aspects.hyprland
       den.aspects.xembsni
 
       # Services (user-level)
@@ -440,7 +439,7 @@ NeonMono is a local package defined in `modules/nix/overlays.nix`, sourced from
 ## Conventions
 
 `modules/desktop/xembsni.nix` owns the XEmbed-to-StatusNotifierItem tray bridge
-package and its user service for both Umbriel and Hyprland sessions. The shared user aspect includes
+package and its user service for Umbriel sessions. The shared user aspect includes
 it on both hosts; it is independent of WoW and the gaming bundle. Its package
 definition remains in `modules/nix/overlays.nix`.
 
@@ -469,18 +468,17 @@ definition remains in `modules/nix/overlays.nix`.
 
 ---
 
-## Umbriel and Hyprland Scrolling Layout & Startup
+## Umbriel Scrolling Layout & Startup
 
-Both compositors open columns at 90% of the viewport. Mod+R and Mod+Shift+R cycle 50% and 90%, Mod+F sets 100%, and Mod+Shift+F toggles fullscreen. Mod+=/- changes the size by 5%, Mod+C centers the column and Mod+Ctrl+H/L joins or splits columns. Mod+Backspace/A focuses the first/last column. Add Shift to move the column.
+Umbriel opens columns at 90% of the viewport. Mod+R and Mod+Shift+R cycle 50% and 90%, Mod+F sets 100%, and Mod+Shift+F toggles fullscreen. Mod+=/- changes the size by 5%, Mod+C centers the column and Mod+Ctrl+H/L joins or splits columns. Mod+Backspace/A focuses the first/last column. Add Shift to move the column.
 
 Mod+H/J/K/L focuses a window or crosses to the next output at the edge. Mod+arrows and Mod+Alt+H/J/K/L focus outputs directly. Mod+Shift+H/J/K/L moves windows and Mod+Shift+arrows sends them to outputs. Mod+wheel focuses left/right, Mod+Ctrl+wheel focuses up/down or changes workspace. Mod+1–0 selects local slots 1–10, Mod+Home/End walks workspaces, and Shift sends windows instead. Mod+Grave returns to the last workspace. Keep toggles, launches, screenshots and size presets non-repeating.
 
-Mod+S/T toggles Steam/Thunderbird, launching an empty pad on demand. Keep Steam toasts and Thunderbird reminders pinned separately. Hyprland routes the clients to `special:steam silent` and `special:thunderbird silent`. Steam starts through its session service. Mod+G/D uses `assets/scripts/focus-app.sh` to focus an existing game or Discord window. Shared helpers prefer `XDG_CURRENT_DESKTOP` over stale sockets. Monitor helpers use `UMBRIEL_PRIMARY_OUT` or `HYPRLAND_PRIMARY_OUT`/`HYPRLAND_SECONDARY_OUT`/`HYPRLAND_PORTRAIT_OUT`.
+Mod+S/T toggles Steam/Thunderbird, launching an empty pad on demand. Keep Steam toasts and Thunderbird reminders pinned separately. Steam starts through its session service. Mod+G/D uses `assets/scripts/focus-app.sh` to focus an existing game or Discord window. Keep the shared scripts compositor-agnostic. They use `XDG_CURRENT_DESKTOP` before checking sockets. Umbriel’s monitor toggle uses `UMBRIEL_PRIMARY_OUT`.
 
-On `void`, keep Discord (Electron `discord` or Phoenix `com.discord.libdiscord`) above Spotify in separate full-width 75%/25% rows. Discord popouts belong on the secondary output. Both compositors run a session-long `wait-for-discord-and-move.sh` listener that arranges each new pair once and preserves focus. Avoid reacting to its own focus or geometry changes.
+On `void`, keep Discord (Electron `discord` or Phoenix `com.discord.libdiscord`) above Spotify in separate full-width 75%/25% rows. Discord popouts belong on the secondary output. Umbriel runs a session-long `wait-for-discord-and-move.sh` listener that arranges each new pair once and preserves focus. Avoid reacting to its own focus or geometry changes.
 
-- Umbriel uses dynamic workspaces. Its scrolling strip runs perpendicular to `workspace_axis`, so portrait uses `"horizontal"`. Portrait workspace 1 disables underfull centering and sets `center_focused = "never"` for the named lanes. Elsewhere use `"on_overflow"` and center underfull strips. Umbriel autostart runs once per session.
-- Hyprland uses monitor-relative workspace selectors for normal bindings and numeric IDs for ScrollOverview and monitor restoration. Keep ScrollOverview on `layout = "auto"` so portrait workspaces sit side by side and landscape workspaces stack vertically. Games open on the current regular workspace (`r+0`), including when launched from a special workspace. Keep game rules independent of monitor names and numeric workspace IDs. Workspace 13 is the portrait default. With `layout_opts.direction = "down"`, `scrolling_width` sets row height. Correct reversed order with `swapcol l` because moving up can merge the two rows into one.
+Umbriel uses dynamic workspaces. Its scrolling strip runs perpendicular to `workspace_axis`, so portrait uses `"horizontal"`. Portrait workspace 1 disables underfull centering and sets `center_focused = "never"` for the named lanes. Elsewhere use `"on_overflow"` and center underfull strips. Umbriel autostart runs once per session.
 
 ---
 
