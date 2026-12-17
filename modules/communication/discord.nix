@@ -33,20 +33,12 @@
         enable = true;
 
         discord = {
-          enable = false;
-          equicord.enable = true;
-          openASAR.enable = true;
-          krisp.enable = true;
-          settings = {
-            enableHardwareAcceleration = false;
-            openasar.quickstart = true;
-            openasar.setup = true;
-          };
-
+          electron.enable = false;
+          equicord.enable = false;
           phoenix = {
             enable = true;
+            clientMod = "sunbird";
             sunbird = {
-              enable = true;
               config = {
                 plugins = {
                   always-expand-roles.enable = true;
@@ -95,6 +87,7 @@
                   };
                   quick-delete.enable = true;
                   read-all.enable = true;
+                  reverse-image-search.enable = true;
                   send-timestamps.enable = true;
                   scroll-speed-fix.enable = true;
                   show-me-your-name.enable = true;
@@ -127,62 +120,6 @@
               userPlugins = {
                 fonts = sunbirdFonts;
               };
-            };
-          };
-        };
-
-        config = {
-          plugins = {
-            alwaysExpandRoles.enable = true;
-            alwaysTrust.enable = true;
-            autoZipper.enable = true;
-            betterRoleDot.enable = true;
-            betterYouTubeEmbeds.enable = true;
-            bypassPinPrompt.enable = true;
-            clearUrls.enable = true;
-            copyUserUrls.enable = true;
-            crashHandler.enable = true;
-            decodeBase64.enable = true;
-            disableDeepLinks.enable = true;
-            expressionManager.enable = true;
-            # fakeNitro = {
-            #   enable=true;
-            #   disableEmbedPermissionCheck=true;
-            # };
-            favoriteEmojiFirst.enable = true;
-            fixCodeblockGap.enable = true;
-            fullSearchContext.enable = true;
-            gameActivityToggle.enable = true;
-            gifPaste.enable = true;
-            homeTyping.enable = true;
-            imageLink.enable = true;
-            keepCurrentChannel.enable = true;
-            markdownTables.enable = true;
-            messageLogger = {
-              enable = true;
-              collapseDeleted = true;
-              inlineEdits = false;
-            };
-            noOnboardingDelay.enable = true;
-            noTrack.enable = true;
-            openInApp.enable = true;
-            readAllNotificationsButton.enable = true;
-            settings.enable = true;
-            silentTyping.enable = true;
-            spotifyShareCommands.enable = true;
-            supportHelper.enable = true;
-            gifProviderSwitcher = {
-              enable = true;
-              provider = [ "tenor" ];
-            };
-            typingIndicator.enable = true;
-            webContextMenus.enable = true;
-            webKeybinds.enable = true;
-            webScreenShareFixes.enable = true;
-            whoReacted.enable = true;
-            whosWatching = {
-              enable = true;
-              showPanel = true;
             };
           };
         };
