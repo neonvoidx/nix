@@ -149,7 +149,7 @@ User aspects can conditionally include other aspects based on host context:
 │   ├── ide/             # Neovim
 │   ├── media/           # Audio, media applications, wallpapers
 │   ├── nix/             # Nix settings, overlays and multiverse
-│   ├── security/        # Secrets, authentication, greeters, polkit and WireGuard
+│   ├── security/        # Secrets, authentication, greeters, polkit and sudo
 │   ├── shell/           # Zsh, Starship, devenv, direnv and CLI tools
 │   ├── system/          # Boot, locale, networking, packages and systemd
 │   └── users/
@@ -266,7 +266,6 @@ in
   den.aspects.void = {
     includes = [
       den.aspects.base-system
-      den.aspects.wireguard
       den.aspects.gaming
     ];
 
@@ -279,7 +278,7 @@ in
 }
 ```
 
-`modules/system/base-system.nix` groups the system aspects shared by both hosts. Each host explicitly includes `den.aspects.base-system`; `void` adds WireGuard and gaming. Hardware and host-specific settings remain in each host module. The `void` host reads its static network settings from `host.network` in `modules/hosts.nix`, keeping DNS, IP, prefix length, gateway, interface, and MAC address in one place.
+`modules/system/base-system.nix` groups the system aspects shared by both hosts. Each host explicitly includes `den.aspects.base-system`; `void` also adds the gaming bundle. Hardware and host-specific settings remain in each host module. The `void` host reads its static network settings from `host.network` in `modules/hosts.nix`, keeping DNS, IP, prefix length, gateway, interface, and MAC address in one place.
 
 Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-parts.nix` needed.
 

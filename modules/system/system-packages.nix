@@ -51,7 +51,6 @@
         via
         wget
         whois
-        wireguard-tools
         xwayland
         yubico-pam
         yubioath-flutter

@@ -3,7 +3,6 @@
   den.aspects.void = { host, ... }: {
     includes = [
       den.aspects.base-system
-      den.aspects.wireguard
       den.aspects.gaming
     ];
 

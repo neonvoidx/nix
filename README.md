@@ -27,7 +27,7 @@ host attributes; personal values belong in user attributes in `modules/hosts.nix
 
 | Host | Hardware | Host includes |
 | --- | --- | --- |
-| `void` | Ryzen 9 9950X, RX 9070 XT, three monitors | `base-system`, `wireguard`, `gaming` |
+| `void` | Ryzen 9 9950X, RX 9070 XT, three monitors | `base-system`, `gaming` |
 | `voidframe` | Framework laptop, Ryzen 7 7840U | `base-system` |
 
 Both hosts use the `neonvoid` user aspect. Den applies the user aspect automatically;
