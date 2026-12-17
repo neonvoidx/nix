@@ -65,7 +65,11 @@
       };
 
     homeManager =
-      { lib, config, ... }:
+      {
+        lib,
+        config,
+        ...
+      }:
       let
         # Match Stylix's KDE filename normalization (letters only).
         scheme = lib.concatStrings (
@@ -77,6 +81,12 @@
             (throw "stylix: multiple KDE theme packages found in home.packages")
             config.home.packages;
         kdeColorScheme = "${kdeTheme}/share/color-schemes/${scheme}.colors";
+        nixcordThemeBody =
+          import "${inputs.stylix}/modules/discord/common/theme-header.nix"
+          + import "${inputs.stylix}/modules/discord/common/font-theme.nix" config.stylix.fonts
+          + import "${inputs.stylix}/modules/discord/common/color-theme.nix" config.lib.stylix.colors;
+        equicordQuickCss =
+          nixcordThemeBody + config.stylix.targets.nixcord.extraCss;
       in
       {
         stylix = {
@@ -84,7 +94,10 @@
           targets = {
             cava.rainbow.enable = true;
             nixcord = {
-              enable = true;
+              # Keep this target disabled until Stylix switches to nixcord's
+              # current discord.electron.* option layout; we reuse the same CSS
+              # for Equicord Phoenix QuickCSS below.
+              enable = false;
               # Selection color carried over from the old vesktop Vencord settings
               extraCss = /* css */ ''
                     [role="textbox"] *::selection {
@@ -113,6 +126,27 @@
             yazi.enable = false;
           };
         };
+
+        programs.nixcord.discord.phoenix.equicord.settings = lib.mkIf
+          (
+            config.programs.nixcord.enable
+            && config.programs.nixcord.discord.phoenix.enable
+            && config.programs.nixcord.discord.phoenix.clientMod == "equicord"
+          )
+          {
+            "useQuickCss" = true;
+          };
+
+        home.file."${config.programs.nixcord.discord.phoenix.equicord.configDir}/settings/quickCss.css" =
+          lib.mkIf
+            (
+              config.programs.nixcord.enable
+              && config.programs.nixcord.discord.phoenix.enable
+              && config.programs.nixcord.discord.phoenix.clientMod == "equicord"
+            )
+            {
+              text = equicordQuickCss;
+            };
 
         # Outside Plasma, selecting ColorScheme alone does not populate the
         # Colors:* groups read by KDE/Kirigami apps. Use Stylix's full palette
