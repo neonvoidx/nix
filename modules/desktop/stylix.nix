@@ -83,19 +83,8 @@
           autoEnable = true;
           targets = {
             cava.rainbow.enable = true;
-            nixcord = {
-              enable = true;
-              # Selection color carried over from the old vesktop Vencord settings
-              extraCss = /* css */ ''
-                    [role="textbox"] *::selection {
-                      background: #7081d0 !important;
-                    }
-                    :root {
-                    --font-primary: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
-                    --font-display: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
-                }
-              '';
-            };
+            # Phoenix uses the Sunbird theme in discord.nix.
+            nixcord.enable = false;
             # Force qtct styling for qt dialogs
             qt = {
               platform = lib.mkForce "qtct";

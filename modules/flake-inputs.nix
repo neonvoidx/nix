@@ -11,7 +11,7 @@ in
   };
 
   flake-file.inputs = {
-    den.url = "github:denful/den/refs/tags/v0.19.0";
+    den.url = "github:denful/den/refs/tags/v0.20.0";
     nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
     betterfox = {
       url = "github:HeitorAugustoLN/betterfox-nix";

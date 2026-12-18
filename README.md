@@ -32,7 +32,8 @@ host attributes; personal values belong in user attributes in `modules/hosts.nix
 
 Both hosts use the `neonvoid` user aspect. Den applies the user aspect automatically;
 do not also include it in the host aspect. Host bundles project their Home Manager
-settings to users through `den._.host-aspects`.
+settings to users through `den._.host-aspects`. Both hosts accept NixOS settings
+from user aspects through `den.batteries.user-aspects`.
 
 **System bundles**
 

@@ -10,8 +10,8 @@ This file provides context for any AI agent working with this NixOS flake config
 
 For anything related to the den framework, **always consult**:
 
-- **<https://github.com/denful/den/blob/v0.19.0/AGENTS.md>** — framework agent guide. Read the guide, documentation, and CI examples at the exact revision recorded in `flake.lock` before generating Den configuration. The old `vic/den/AGENTS_EXAMPLE.md` URL no longer exists.
-- **<https://github.com/denful/den>** — source repository for looking up option definitions, battery implementations, CI test examples (`tree/main/templates/ci/modules/features/`), and documentation (`tree/main/docs/src/content/docs/`).
+- **<https://github.com/denful/den/blob/v0.20.0/AGENTS.md>** — framework agent guide. Read the guide, documentation, and CI examples at the exact revision recorded in `flake.lock` before generating Den configuration. The old `vic/den/AGENTS_EXAMPLE.md` URL no longer exists.
+- **<https://github.com/denful/den>** — source repository for looking up option definitions, battery implementations, CI test examples (`tree/v0.20.0/templates/ci/modules/public/`), and documentation (`tree/main/docs/src/content/docs/`).
 
 ### Diagnosing Den Issues After a Flake Update
 
@@ -19,7 +19,7 @@ When a `nix flake update` causes unexpected package removals, evaluation errors,
 
 1. **Check release notes first** — fetch `https://github.com/denful/den/releases` to find breaking changes between the old and new version. Den uses semantic versioning; API changes can require configuration updates; compare the locked revisions and release notes.
 2. **Read the docs** — fetch `https://github.com/denful/den/tree/main/docs/src/content/docs/` to understand the current API before touching any aspect definitions. Do not assume the API is the same as in your training data.
-3. **Cross-reference CI tests** — the canonical source of truth for working patterns is `https://github.com/denful/den/tree/main/templates/ci/modules/features/`. If a pattern isn't reflected in a passing CI test, treat it as unreliable.
+3. **Cross-reference CI tests** — the canonical source of truth for working patterns is `https://github.com/denful/den/tree/v0.20.0/templates/ci/modules/public/`. If a pattern isn't reflected in a passing CI test, treat it as unreliable.
 4. **Prefer CI test patterns over templates or docs examples** — templates (e.g. `igloo.nix`) may be illustrative rather than exhaustively tested. Prefer passing tests at the locked revision when checking whether a pattern is supported.
 5. **Do not deep-dive internal Nix source files until the docs and CI tests are exhausted** — start with documentation and tests; resort to reading `nix/lib/` source only if those don't resolve the issue.
 
@@ -89,7 +89,7 @@ Aspects can receive `host` and `user` context via the outer aspect lambda:
 }
 ```
 
-> Den v0.19 supports both outer aspect lambdas and flat class modules such as `nixos = { host, pkgs, ... }: { ... };`. Prefer a flat class module for a single class. Keep outer lambdas when controlling conditional includes or user fan-out; requesting `user` inside a host-scope class module is not a general substitute for aspect-level fan-out.
+> Den v0.20 supports both outer aspect lambdas and flat class modules such as `nixos = { host, pkgs, ... }: { ... };`. Prefer a flat class module for a single class. Keep outer lambdas when controlling conditional includes or user fan-out; requesting `user` inside a host-scope class module is not a general substitute for aspect-level fan-out.
 > Use `host.attr or false` / `host.attr or ""` for attributes that may not exist on all hosts.
 
 ### Conditional Includes via `lib.optionals`
@@ -386,7 +386,7 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
 
 > **Critical:** Den automatically applies the user aspect — do NOT add `den.aspects.neonvoid` to host includes.
 
-> Shared user-facing features belong in the user aspect. Host-specific bundles such as gaming may live in host includes: `den._.host-aspects` explicitly projects their Home Manager configuration to users. The `nixos` sections of user-included aspects still apply to the system.
+> Shared user-facing features belong in the user aspect. Host-specific bundles such as gaming may live in host includes: `den._.host-aspects` explicitly projects their Home Manager configuration to users. Both hosts explicitly accept the `nixos` sections of user-included aspects via `den.schema.host.includes = [ den.batteries.user-aspects ];`.
 
 > **Note:** `isNormalUser`, shell, and wheel group are handled automatically by `den._.define-user`, `den._.user-shell`, and `den._.primary-user` in `modules/den.nix`. The user `nixos` section only needs extra groups or overrides.
 
@@ -410,7 +410,7 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
 
 | Input | Purpose |
 | ------- | --------- |
-| `den` | Den framework (v0.19.0) — auto-generates nixosConfigurations, wires HM, provides context |
+| `den` | Den framework (v0.20.0) — auto-generates nixosConfigurations, wires HM, provides context |
 | `nixpkgs` | NixOS unstable |
 | `multiverse` | Exact-version package pins exposed through the system overlay |
 | `curseforge` | CurseForge AppImage package for the desktop gaming bundle |
@@ -419,7 +419,7 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
 | `umbriel` | Scrolling Wayland compositor (github:noctalia-dev/umbriel) |
 | `stylix` | System-wide theming (base16, GTK, Qt, fonts) |
 | `sops-nix` | Secrets management (age encryption) |
-| `nixcord` | Declarative Discord client config (Discord + Equicord + OpenASAR) |
+| `nixcord` | Declarative Discord client config (Phoenix + Sunbird) |
 | `noctalia` | Desktop shell bar/launcher/lockscreen |
 | `pear-desktop` | Optional: Pear Desktop / YouTube Music commented out |
 | `spicetify-nix` | Spotify ; input and user include currently commented out |
@@ -449,7 +449,7 @@ definition remains in `modules/nix/overlays.nix`.
 - **One file per aspect**: keep configuration and small local helpers together. Umbriel and Noctalia remain Nix attrsets because they derive settings from host data and package paths; do not split their payloads into `_data/` files.
 - **Package-only tools**: put tools such as `jq` in `modules/home/packages.nix` when no extra configuration is needed. Keep feature dependencies with their owning aspect (for example, `wl-clipboard` in `clipboard.nix`).
 - **Host-specific conditionals**: use `host.attr or false` in the outer lambda, `lib.optionals` for conditional includes, `osConfig.fileSystems ? "/games"` for filesystem checks in HM modules, or `config.networking.hostName == "void"` inside nixos modules
-- **Styling/colors**: base16 palette via Stylix. Cursor consumers read `config.stylix.cursor`; aspects with complete custom themes disable the corresponding Stylix target instead of forcing every setting. Stylix's `nixcord` target only themes the Electron clients (Vencord/Equicord/Vesktop/Equibop); Phoenix is themed through Sunbird's `desktop-themes` plugin, which reads `config.stylix.targets.nixcord.themeBody` from a `.theme.css` file deployed by `phoenix.sunbird.config.themes`. Sunbird themes carry colours only, so `discord.nix` also generates a small `userPlugins.fonts` plugin that calls `phoenix.fonts.set` with `config.stylix.fonts.sansSerif`/`monospace`.
+- **Styling/colors**: base16 palette via Stylix. Cursor consumers read `config.stylix.cursor`; aspects with complete custom themes disable the corresponding Stylix target instead of forcing every setting. Keep Stylix's Electron-only `nixcord` target disabled. Phoenix uses `programs.nixcord.config.plugins.sunbird.desktop-themes` with a Stylix palette CSS file deployed by `programs.nixcord.discord.phoenix.sunbird.themes`. Sunbird themes carry colours only, so `discord.nix` also generates a small `userPlugins.fonts` plugin that calls `phoenix.fonts.set` with `config.stylix.fonts.sansSerif`/`monospace`.
 - **Email secrets are optional**: accounts accept plain `address`/`userName` or `addressSecret`/`userNameSecret` SOPS-key references, including mixed accounts. Only secret-backed users get email secrets, a runtime template, and SOPS service ordering. Keep the whole aspect in `modules/communication/email.nix`.
 - **Thunderbird runtime rendering**: Home Manager's generated `user.js` text contains markers; SOPS renders it at runtime and Home Manager links the rendered file through `mkOutOfStoreSymlink`. Address markers must contain `@` for HM validation and that dummy suffix must be removed from the template. Secret values are JSON string literals (including quotes); replace the whole quoted marker with the SOPS placeholder to preserve JavaScript escaping. Never decrypt identities during Nix evaluation or put them in derivations.
 - **User data**: `modules/hosts.nix` user records hold optional `emailAccounts` (Home Manager account definitions), `avatar` (`.face`), `logo` (Noctalia/Fastfetch), and `wallpaperRepository` (the URL cloned by `pics`). Keep personal identities and asset sources out of reusable aspects.

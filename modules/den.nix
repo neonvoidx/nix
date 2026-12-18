@@ -15,6 +15,8 @@
 
   # den specific setup
   den = {
+    # User aspects configure system services and account groups on both hosts.
+    schema.host.includes = [ den.batteries.user-aspects ];
     schema.user.classes = [ "homeManager" ];
     default = {
       nixos = {
