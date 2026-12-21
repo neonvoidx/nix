@@ -60,7 +60,7 @@
       url = "github:neonvoidx/nvim/min";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    shiv.url = "github:baxter-society/shiv";
+    shiv.url = "github:baxter-society/shiv/release";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

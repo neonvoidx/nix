@@ -109,8 +109,18 @@
 
         networking = {
           nameservers = host.network.dns;
-          wireless.enable = false;
           networkmanager.enable = false;
+          wireless = {
+            # Keep the radio available for phone tethering, but keep the known
+            # network disabled so wpa_supplicant never auto-associates.
+            # Enable it on demand with `wpa_cli enable_network 0`.
+            enable = true;
+            userControlled = true;
+            networks."LittyPitty" = {
+              pskRaw = "654787ccc87bf9e3520e3cc82840cf1e3dd182a466e92a70d5f47ecd160501e0";
+              extraConfig = "disabled=1";
+            };
+          };
           interfaces.${host.network.interface} = {
             useDHCP = false;
             ipv4.addresses = [
@@ -123,6 +133,9 @@
           defaultGateway = {
             address = host.network.gateway;
             interface = host.network.interface;
+            # Higher than the wlan DHCP route metric (1025), so a manually
+            # connected hotspot becomes the preferred route only while it is up.
+            metric = 2000;
           };
         };
 

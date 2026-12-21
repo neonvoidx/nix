@@ -74,6 +74,7 @@
         description = "neonvoid";
         extraGroups = [
           "networkmanager"
+          "wpa_supplicant"
           "audio"
           "video"
           "input"

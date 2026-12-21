@@ -22,7 +22,7 @@ in
       inputs.nixpkgs.follows = "nixpkgs";
     };
     shiv = {
-      url = "github:baxter-society/shiv";
+      url = "github:baxter-society/shiv/release";
     };
     home-manager = {
       url = "github:nix-community/home-manager";
