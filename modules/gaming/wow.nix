@@ -3,9 +3,13 @@
   den.aspects.wow.homeManager =
     { pkgs, ... }:
     let
-      archon-lite = pkgs.fetchurl {
-        url = "https://github.com/RPGLogs/Uploaders-archon-lite/releases/download/v9.5.0/archon-lite-v9.5.0.AppImage";
-        hash = "sha256-ZuALgVtqsYtvnSq8hkJL4A+i4UaEpk+2L3bpSEXrhRM=";
+      tradeskillmaster = {
+        pname = "tradeskillmaster";
+        version = "1.0.17";
+        src = pkgs.fetchurl {
+          url = "https://tsm-desktop-app-builds-production.nyc3.cdn.digitaloceanspaces.com/versions/1.0.17/TradeSkillMaster.AppImage";
+          hash = "sha256-TRGQfn4uoU4DoUDnBDYh3P/CuETVwHDC2vlBRyxnw9Q=";
+        };
       };
     in
     {
@@ -15,23 +19,20 @@
 
       home.packages = [
         (pkgs.appimageTools.wrapType2 {
-          pname = "archon-lite";
-          name = "archon-lite";
-          version = "9.5.0";
-          src = archon-lite;
+          inherit (tradeskillmaster) pname version src;
+
           extraInstallCommands =
             let
               contents = pkgs.appimageTools.extract {
-                pname = "archon-lite";
-                version = "9.5.0";
-                src = archon-lite;
+                inherit (tradeskillmaster) pname version src;
               };
             in
             ''
-              install -m 444 -D ${contents}/archon-lite.desktop $out/share/applications/archon-lite.desktop
-              substituteInPlace $out/share/applications/archon-lite.desktop \
-                  --replace-fail 'Exec=AppRun' 'Exec=archon-lite'
-              install -m 444 -D ${contents}/archon-lite.png $out/share/icons/hicolor/256x256/apps/archon-lite.png
+              install -m 444 -D ${contents}/TradeSkillMaster.desktop $out/share/applications/${tradeskillmaster.pname}.desktop
+              substituteInPlace $out/share/applications/${tradeskillmaster.pname}.desktop \
+                --replace-fail 'Exec=AppRun' 'Exec=${tradeskillmaster.pname}'
+
+              install -m 444 -D ${contents}/tradeskillmaster.png $out/share/icons/hicolor/256x256/apps/${tradeskillmaster.pname}.png
             '';
         })
       ];
@@ -42,6 +43,5 @@
           "x-scheme-handler/curseforge" = "curseforge.desktop";
         };
       };
-
     };
 }
