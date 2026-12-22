@@ -73,7 +73,6 @@
 
         config.plugins.sunbird = {
           always-expand-roles.enable = true;
-          anonymise-file-names.enable = false;
           bigger-stream-preview.enable = true;
           call-timer.enable = true;
           clear-urls.enable = true;
@@ -91,24 +90,27 @@
           fix-embeds.enable = true;
           fonts.enable = true;
           game-activity-toggle.enable = true;
-          gif-paste.enable = true;
           gif-provider-switcher = {
             enable = true;
             provider = "tenor";
           };
+          global-badges.enable = true;
           hide-composer-buttons = {
             enable = true;
             voice = true;
           };
+          member-count.enable = true;
           message-logger = {
             enable = true;
             keepAcrossRestarts = true;
           };
+          more-quick-reactions.enable = true;
           new-guild-settings = {
             enable = true;
             hideMutedChannels = true;
             messages = "1";
           };
+          no-ads.enable = true;
           no-f1.enable = true;
           no-telemetry.enable = true;
           platform-indicators = {
@@ -123,6 +125,7 @@
           scroll-speed-fix.enable = true;
           show-me-your-name.enable = true;
           silent-typing.enable = true;
+          taptap.enable = true;
         };
       };
 
