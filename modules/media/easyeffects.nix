@@ -111,6 +111,12 @@
             inputInactivityTimerEnable = true;
             inputInactivityTimeout = 5;
           };
+          # Home Manager's easyeffects.service owns startup. EasyEffects' own
+          # autostart creates a second instance that exits and triggers the
+          # unit's ExecStop (easyeffects --quit), killing the primary EQ.
+          Window = {
+            autostartOnLogin = false;
+          };
         };
 
         # NOTE doesn't seem to autoload
