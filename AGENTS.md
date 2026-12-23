@@ -73,13 +73,7 @@ Aspects can receive `host` and `user` context via the outer aspect lambda:
   den.aspects.example =
     { host, user, ... }:
     {
-      nixos = { pkgs, lib, ... }: {
-        # host.hostName, host.monitors, host.xRes, host.isMultiMonitor or false,
-        # host.isLaptop or false, host.isGaming or false, host.gpuPciDev, etc.
-        systemd.services.greetd = lib.mkIf (host.isMultiMonitor or false) {
-          preStart = "${pkgs.fbset}/bin/fbset -xres ${host.xRes} -yres ${host.yRes}";
-        };
-      };
+      nixos.services.upower.enable = host.isLaptop or false;
 
       homeManager = { ... }: {
         # user.userName; home paths come from config.home.homeDirectory
@@ -107,8 +101,8 @@ User aspects can conditionally include other aspects based on host context:
         den.aspects.steam
         den.aspects.mangohud
       ]
-      ++ lib.optionals (host.isGaming or false) [
-        # only on gaming hosts
+      ++ lib.optionals (host ? gamesLocation) [
+        # only on hosts with a games directory
         den.aspects.deadlock
         den.aspects.wow
       ];
@@ -123,7 +117,7 @@ User aspects can conditionally include other aspects based on host context:
 ```
 ├── .codex/config.toml     # Project-local Codex MCP servers
 ├── .github/workflows/    # Build and cache CI
-├── .githooks/pre-commit  # Runs treefmt; enable via core.hooksPath
+├── .githooks/pre-commit  # Formatting and Nix lint checks
 ├── .sops.yaml            # SOPS age recipient configuration
 ├── AGENTS.md             # Repository guidance for agents
 ├── README.md             # Repository overview and usage
@@ -160,7 +154,7 @@ User aspects can conditionally include other aspects based on host context:
 │   ├── fonts/            # Local NeonMono font files
 │   ├── kitty/            # Terminal scrollback helpers
 │   ├── mozilla/          # Firefox styles and extension settings
-│   ├── nix/caches.json   # Cache configuration shared with CI
+│   ├── nix/caches.nix   # Cache configuration shared with CI
 │   ├── scopebuddy/       # Global and per-game launch settings
 │   ├── scripts/          # Shared desktop scripts
 │   └── umbriel/          # Umbriel scripts and shaders
@@ -201,10 +195,7 @@ in
       };
 
       isMultiMonitor = true;
-      xRes = "3440";
-      yRes = "1440";
       gpuPciDev = "0000:03:00.0";
-      gpuPciAudioDev = "0000:03:00.1";
       gpuVendorDeviceId = "1002:7550";
 
       audio = {
@@ -233,9 +224,7 @@ in
         drivers = [ "hplipWithPlugin" "cups-filters" ];
         ppdOptions = { PageSize = "Letter"; ColorModel = "RGB"; };
       };
-      greeting = "The Void";
       timezone = timezone;
-      isGaming = true;
     };
 
     voidframe = {
@@ -247,12 +236,8 @@ in
       };
 
       isLaptop = true;
-      xRes = "2880";
-      yRes = "1920";
       network.wireless = true;
-      greeting = "Void Frame";
       timezone = timezone;
-      isGaming = false;
     };
   };
 }
@@ -360,11 +345,11 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
       # Wallpaper repository comes from user.wallpaperRepository
       den.aspects.pics
       den.aspects.spicetify
-      # den.aspects.youtube-music
 
       # Communication
       den.aspects.discord
       den.aspects.email
+      den.aspects.kdeconnect
     ];
 
     nixos = {
@@ -420,9 +405,9 @@ Den auto-generates `nixosConfigurations.void` from `hosts.nix` — no `flake-par
 | `stylix` | System-wide theming (base16, GTK, Qt, fonts) |
 | `sops-nix` | Secrets management (age encryption) |
 | `nixcord` | Declarative Discord client config (Phoenix + Sunbird) |
-| `noctalia` | Desktop shell bar/launcher/lockscreen |
-| `pear-desktop` | Optional: Pear Desktop / YouTube Music commented out |
-| `spicetify-nix` | Spotify ; input and user include currently commented out |
+| `spicetify-nix` | Spotify customization |
+| `nix-alien` | Runs unpatched Linux binaries via the `alien` aspect |
+| `shiv` | Deadlock tooling |
 | `nix-index-database` | Fast `nix-locate` lookups |
 | `nix-versions` | Version tracking for nix commands |
 | `nvim-config` | Neovim config (neonvoidx/nvim) |
@@ -456,8 +441,8 @@ definition remains in `modules/nix/overlays.nix`.
 - **Host data**: `gamesLocation`, `gaming.environment`, and `printer` hold gaming paths, Steam environment overrides, and printer settings. `printer.drivers` contains nixpkgs attribute names; the other printer fields map to `hardware.printers.ensurePrinters`. Device-specific udev rules belong in the host aspect.
 - **Mutable ScopeBuddy configs**: use session variables `SCB_GAMES_LOCATION`, `SCB_GPU_DEVICE_ID`, and `SCB_TIMEZONE`; append each game's Steam compatibility-data suffix in the shell config. These files remain external symlinks. Environment changes require new application/session environments.
 - **Checkout helpers**: use `config.dotfiles.checkoutPath` and its exported `DOTFILES_CHECKOUT_PATH`, including global just recipes and Lazygit. The installed justfile must embed the configured path as a fallback and export the resolved value to recipes, so missing session variables cannot prevent bootstrapping. Direct use of the asset falls back to the invocation directory. Store-managed images must not depend on a checkout path.
-- **Assets**: versioned themes and images use repository `.source` paths. Pear's Eldritch CSS is fetched from a pinned upstream commit with a content hash and consumed directly from the Nix store. EasyEffects UI configuration, editable ScopeBuddy settings, and Umbriel's `scripts`/`shaders` use external symlinks, based on `config.dotfiles.checkoutPath` (default `${config.home.homeDirectory}/nix`); keep their git modes intact (`100755` for executed scripts).
-- **Caches**: `assets/nix/caches.json` is shared by the Nix settings aspect and CI. Do not parse Nix source using regex.
+- **Assets**: versioned themes and images use repository `.source` paths. EasyEffects UI configuration, editable ScopeBuddy settings, and Umbriel's `scripts`/`shaders` use external symlinks, based on `config.dotfiles.checkoutPath` (default `${config.home.homeDirectory}/nix`); keep their git modes intact (`100755` for executed scripts).
+- **Caches**: `assets/nix/caches.nix` feeds the Nix settings aspect and generated flake configuration accepted by CI. Do not parse Nix source using regex.
 - **Package pins**: declare Multiverse pins in the NixOS aspect. `overlays.nix` exposes them through `pkgs`, shared with Home Manager via `useGlobalPkgs = true`; no separate Home Manager Multiverse module is needed.
 - **Secrets**: SOPS age-encrypted in `secrets/`, decrypted to `/run/secrets/` at boot
 - **Secret ownership**: `sops.nix` captures `user` in its outer aspect lambda and sets the Cachix/GitHub secret owners from `user.userName`.
@@ -574,12 +559,14 @@ When updating `modules/desktop/noctalia/noctalia.nix` from a noctalia TOML confi
 
 ## Useful Commands
 
-The versioned `.githooks/pre-commit` hook runs `treefmt --fail-on-change`.
-Enable it per clone with `git config --local core.hooksPath .githooks`.
-It uses `treefmt` and `nixfmt` on PATH, or falls back to a one-shot `nix-shell`
-with both packages from the flake's locked nixpkgs input. The fallback requires
-`nix` and `nix-shell` on PATH. Review and stage formatting changes before retrying
-a commit that the hook stops. The hook never stages files automatically.
+Enable `.githooks/pre-commit` per clone with `git config --local core.hooksPath .githooks`.
+The hook checks the working tree, applies `deadnix --edit` and `statix fix`
+on findings, then runs `treefmt --fail-on-change`. It never stages files.
+Review and stage fixes and resolve remaining issues before retrying a commit.
+CI runs only the read-only lint checks
+via `.githooks/pre-commit --lint-only`. Both linters exclude generated `flake.nix`
+and `hosts/*/hardware-configuration.nix`. Missing tools trigger a one-shot
+`nix-shell` using the locked nixpkgs input, requiring both `nix` and `nix-shell`.
 
 ### Project-local Codex MCPs
 

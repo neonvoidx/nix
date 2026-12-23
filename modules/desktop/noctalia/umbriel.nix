@@ -55,6 +55,55 @@
             window_effect = "off";
           };
 
+          mkFloatingRule = size: match: {
+            inherit match;
+            default_floating = true;
+            default_position = {
+              x = 0;
+              y = 0;
+            };
+            default_floating_size = {
+              width = size;
+              height = size;
+            };
+          };
+
+          # Electron and Phoenix share the portrait lane and popout behavior.
+          mkDiscordRules = app_id: [
+            # Discord main window
+            (
+              {
+                match = {
+                  inherit app_id;
+                  title = "^(?!Discord Popout$).*";
+                };
+                default_focused = false;
+              }
+              // lib.optionalAttrs (portraitName != "") {
+                default_output = portraitName;
+                default_workspace = 1;
+                default_scrolling_column = "discord";
+                default_scrolling_column_order = 1;
+                default_scrolling_extent = 0.75;
+              }
+            )
+
+            # Discord popout
+            (
+              {
+                match = {
+                  inherit app_id;
+                  title = "Discord Popout";
+                };
+                # Streams/popout windows stay on the secondary output.
+                default_focused = false;
+              }
+              // lib.optionalAttrs (secondaryName != "") {
+                default_output = secondaryName;
+              }
+            )
+
+          ];
           mkPosition = pos: map builtins.fromJSON (lib.splitString "x" pos);
 
           transformToString =
@@ -118,7 +167,7 @@
 
           # Every output uses Umbriel's dynamic workspace inventory.  The
           # portrait output has the horizontal workspace axis required for a
-          # vertical scrolling strip (Discord above Pear).
+          # vertical scrolling strip (Discord above Spotify).
           output =
             { }
             // lib.optionalAttrs (mainName != "" && isMultiMonitor) {
@@ -203,7 +252,7 @@
 
               inherit output;
 
-              # Keep the portrait Discord/Pear lanes flush to the output while
+              # Keep the portrait Discord/Spotify lanes flush to the output while
               # every other workspace centers its focused scrolling column.
               workspace = lib.optionals (portraitName != "") [
                 {
@@ -277,7 +326,7 @@
                   center_underfull_strip = true;
                   # "on_overflow" recenters the focused column when it and the
                   # column focus came from cannot share the viewport. Portrait
-                  # workspace 1 keeps "never" for its Discord/Pear lanes.
+                  # workspace 1 keeps "never" for its Discord/Spotify lanes.
                   center_focused = "on_overflow";
                 };
               };
@@ -650,49 +699,15 @@
                 }
 
                 # Blender file browser
-                {
-                  match = {
-                    app_id = "^blender$";
-                    title = "File Browser";
-                  };
-                  default_floating = true;
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                  };
-                  default_floating_size = {
-                    width = 0.6;
-                    height = 0.6;
-                  };
-                }
 
-                # xdg portal screen share picker
-                {
-                  match.title = "Select what to share";
-                  default_floating = true;
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                  };
-                  default_floating_size = {
-                    width = 0.8;
-                    height = 0.8;
-                  };
-                }
+                (mkFloatingRule 0.6 {
+                  app_id = "^blender$";
+                  title = "File Browser";
+                })
 
-                # xdg portal file picker
-                {
-                  match.app_id = "^xdg-desktop-portal.*$";
-                  default_floating = true;
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                  };
-                  default_floating_size = {
-                    width = 0.6;
-                    height = 0.6;
-                  };
-                }
+                # xdg portal screen share and file pickers
+                (mkFloatingRule 0.8 { title = "Select what to share"; })
+                (mkFloatingRule 0.6 { app_id = "^xdg-desktop-portal.*$"; })
 
                 # GNOME keyring unlock prompt
                 {
@@ -774,76 +789,11 @@
                   default_floating = false;
                 }
 
-                # Discord main window
-                (
-                  {
-                    match = {
-                      app_id = "^discord$";
-                      title = "^(?!Discord Popout$).*";
-                    };
-                    default_focused = false;
-                  }
-                  // lib.optionalAttrs (portraitName != "") {
-                    default_output = portraitName;
-                    default_workspace = 1;
-                    default_scrolling_column = "discord";
-                    default_scrolling_column_order = 1;
-                    default_scrolling_extent = 0.75;
-                  }
-                )
-
-                # Discord popout
-                (
-                  {
-                    match = {
-                      app_id = "^discord$";
-                      title = "Discord Popout";
-                    };
-                    # Streams/popout windows stay on the secondary output.
-                    default_focused = false;
-                  }
-                  // lib.optionalAttrs (secondaryName != "") {
-                    default_output = secondaryName;
-                  }
-                )
-
-                # Discord Phoenix main window. The native client reports
-                # com.discord.libdiscord instead of Electron's app_id. It
-                # shares the Discord lane so either client lands in the same
-                # portrait strip position.
-                (
-                  {
-                    match = {
-                      app_id = "^com\\.discord\\.libdiscord$";
-                      title = "^(?!Discord Popout$).*";
-                    };
-                    default_focused = false;
-                  }
-                  // lib.optionalAttrs (portraitName != "") {
-                    default_output = portraitName;
-                    default_workspace = 1;
-                    default_scrolling_column = "discord";
-                    default_scrolling_column_order = 1;
-                    default_scrolling_extent = 0.75;
-                  }
-                )
-
-                # Discord Phoenix popout
-                (
-                  {
-                    match = {
-                      app_id = "^com\\.discord\\.libdiscord$";
-                      title = "Discord Popout";
-                    };
-                    # Streams/popout windows stay on the secondary output.
-                    default_focused = false;
-                  }
-                  // lib.optionalAttrs (secondaryName != "") {
-                    default_output = secondaryName;
-                  }
-                )
-
-                # Spotify rule commented out; using Pear instead
+              ]
+              ++ mkDiscordRules "^discord$"
+              ++ mkDiscordRules "^com\\.discord\\.libdiscord$"
+              ++ [
+                # Spotify below Discord on the portrait output
                 (
                   {
                     match.app_id = "^spotify$";
@@ -853,20 +803,6 @@
                     default_output = portraitName;
                     default_workspace = 1;
                     default_scrolling_column = "spotify";
-                    default_scrolling_column_order = 2;
-                    default_scrolling_extent = 0.25;
-                  }
-                )
-                # Pear
-                (
-                  {
-                    match.app_id = "^com.github.th-ch.youtube-music$";
-                    default_focused = false;
-                  }
-                  // lib.optionalAttrs (portraitName != "") {
-                    default_output = portraitName;
-                    default_workspace = 1;
-                    default_scrolling_column = "pear";
                     default_scrolling_column_order = 2;
                     default_scrolling_extent = 0.25;
                   }
@@ -1111,18 +1047,8 @@
                 }
 
                 # SteamGridDB
-                {
-                  match.app_id = "^SGDBoop$";
-                  default_floating = true;
-                  default_position = {
-                    x = 0;
-                    y = 0;
-                  };
-                  default_floating_size = {
-                    width = 0.8;
-                    height = 0.8;
-                  };
-                }
+
+                (mkFloatingRule 0.8 { app_id = "^SGDBoop$"; })
               ];
 
               layer_rule = [

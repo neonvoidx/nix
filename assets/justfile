@@ -7,7 +7,7 @@ default:
 
 # Build the system without switching
 build:
-    nh os build
+    nh os build --diff always
 
 # Check the flake for errors
 check $flake_path=checkout:
@@ -52,13 +52,13 @@ optimize-store:
 
 # Build the system and switch to it
 rebuild:
-    nh os switch
+    nh os switch --diff always
 
 boot:
-    nh os boot
+    nh os boot --diff always
 
 switch:
-    nh os switch
+    nh os switch --diff always
 
 mv pkg:
     nix run github:fzakaria/nixpkgs-multiverse#mvs -- query versions {{pkg}}

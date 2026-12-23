@@ -13,9 +13,9 @@
         choose
         cron
         dig
+        deadnix
         ddcutil
         dust
-        fbset
         fd
         file
         gnupg
@@ -40,6 +40,7 @@
         ripgrep
         rtkit
         sd
+        statix
         swappy
         traceroute
         tree

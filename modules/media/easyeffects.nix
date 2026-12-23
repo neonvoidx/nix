@@ -2,17 +2,94 @@
   den.aspects.easyeffects.homeManager =
     {
       config,
+      lib,
       ...
     }:
-    {
-      xdg.configFile = {
-        "easyeffects/autoload/easyeffectsrc".source =
-          config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.checkoutPath}/assets/easyeffects/autoload/easyeffectsrc";
-        "easyeffects/autoload/speexrc".source =
-          config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.checkoutPath}/assets/easyeffects/autoload/speexrc";
-        "easyeffects/autoload/equalizerrc".source =
-          config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.checkoutPath}/assets/easyeffects/autoload/equalizerrc";
+    let
+      headphoneBands = {
+        band0 = {
+          frequency = 105.0;
+          gain = 2.5;
+          mode = "BWC (BT)";
+          q = 0.70;
+          type = "Lo-shelf";
+        };
+        band1 = {
+          frequency = 192.1;
+          gain = -4.2;
+          mode = "BWC (BT)";
+          q = 0.83;
+          type = "Bell";
+        };
+        band2 = {
+          frequency = 1217.4;
+          gain = 1.5;
+          mode = "BWC (BT)";
+          q = 1.58;
+          type = "Bell";
+        };
+        band3 = {
+          frequency = 2334.6;
+          gain = 2.2;
+          mode = "BWC (BT)";
+          q = 0.62;
+          type = "Bell";
+        };
+        band4 = {
+          frequency = 3457.5;
+          gain = -2.2;
+          mode = "BWC (BT)";
+          q = 2.22;
+          type = "Bell";
+        };
+        band5 = {
+          frequency = 3818.6;
+          gain = 5.3;
+          mode = "BWC (BT)";
+          q = 1.24;
+          type = "Bell";
+        };
+        band6 = {
+          frequency = 4587.1;
+          gain = 1.5;
+          mode = "BWC (BT)";
+          q = 4.21;
+          type = "Bell";
+        };
+        band7 = {
+          frequency = 5126.7;
+          gain = -5.6;
+          mode = "BWC (BT)";
+          q = 4.17;
+          type = "Bell";
+        };
+        band8 = {
+          frequency = 8507.9;
+          gain = -3.6;
+          mode = "BWC (BT)";
+          q = 3.26;
+          type = "Bell";
+        };
+        band9 = {
+          frequency = 10000.0;
+          gain = -6.6;
+          mode = "BWC (BT)";
+          q = 0.70;
+          type = "Hi-shelf";
+        };
       };
+    in
+    {
+      xdg.configFile =
+        lib.genAttrs
+          (map (name: "easyeffects/autoload/${name}") [
+            "easyeffectsrc"
+            "speexrc"
+            "equalizerrc"
+          ])
+          (path: {
+            source = config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.checkoutPath}/assets/${path}";
+          });
 
       # EasyEffects 8.x uses Qt/KDE config instead of dconf
       # Note: Qt version doesn't have system tray support - feature was removed in Qt port
@@ -48,150 +125,8 @@
               "equalizer#0" = {
                 input-gain = -4.78;
                 num-bands = 10;
-                left = {
-                  band0 = {
-                    frequency = 105.0;
-                    gain = 2.5;
-                    mode = "BWC (BT)";
-                    q = 0.70;
-                    type = "Lo-shelf";
-                  };
-                  band1 = {
-                    frequency = 192.1;
-                    gain = -4.2;
-                    mode = "BWC (BT)";
-                    q = 0.83;
-                    type = "Bell";
-                  };
-                  band2 = {
-                    frequency = 1217.4;
-                    gain = 1.5;
-                    mode = "BWC (BT)";
-                    q = 1.58;
-                    type = "Bell";
-                  };
-                  band3 = {
-                    frequency = 2334.6;
-                    gain = 2.2;
-                    mode = "BWC (BT)";
-                    q = 0.62;
-                    type = "Bell";
-                  };
-                  band4 = {
-                    frequency = 3457.5;
-                    gain = -2.2;
-                    mode = "BWC (BT)";
-                    q = 2.22;
-                    type = "Bell";
-                  };
-                  band5 = {
-                    frequency = 3818.6;
-                    gain = 5.3;
-                    mode = "BWC (BT)";
-                    q = 1.24;
-                    type = "Bell";
-                  };
-                  band6 = {
-                    frequency = 4587.1;
-                    gain = 1.5;
-                    mode = "BWC (BT)";
-                    q = 4.21;
-                    type = "Bell";
-                  };
-                  band7 = {
-                    frequency = 5126.7;
-                    gain = -5.6;
-                    mode = "BWC (BT)";
-                    q = 4.17;
-                    type = "Bell";
-                  };
-                  band8 = {
-                    frequency = 8507.9;
-                    gain = -3.6;
-                    mode = "BWC (BT)";
-                    q = 3.26;
-                    type = "Bell";
-                  };
-                  band9 = {
-                    frequency = 10000.0;
-                    gain = -6.6;
-                    mode = "BWC (BT)";
-                    q = 0.70;
-                    type = "Hi-shelf";
-                  };
-                };
-                right = {
-                  band0 = {
-                    frequency = 105.0;
-                    gain = 2.5;
-                    mode = "BWC (BT)";
-                    q = 0.70;
-                    type = "Lo-shelf";
-                  };
-                  band1 = {
-                    frequency = 192.1;
-                    gain = -4.2;
-                    mode = "BWC (BT)";
-                    q = 0.83;
-                    type = "Bell";
-                  };
-                  band2 = {
-                    frequency = 1217.4;
-                    gain = 1.5;
-                    mode = "BWC (BT)";
-                    q = 1.58;
-                    type = "Bell";
-                  };
-                  band3 = {
-                    frequency = 2334.6;
-                    gain = 2.2;
-                    mode = "BWC (BT)";
-                    q = 0.62;
-                    type = "Bell";
-                  };
-                  band4 = {
-                    frequency = 3457.5;
-                    gain = -2.2;
-                    mode = "BWC (BT)";
-                    q = 2.22;
-                    type = "Bell";
-                  };
-                  band5 = {
-                    frequency = 3818.6;
-                    gain = 5.3;
-                    mode = "BWC (BT)";
-                    q = 1.24;
-                    type = "Bell";
-                  };
-                  band6 = {
-                    frequency = 4587.1;
-                    gain = 1.5;
-                    mode = "BWC (BT)";
-                    q = 4.21;
-                    type = "Bell";
-                  };
-                  band7 = {
-                    frequency = 5126.7;
-                    gain = -5.6;
-                    mode = "BWC (BT)";
-                    q = 4.17;
-                    type = "Bell";
-                  };
-                  band8 = {
-                    frequency = 8507.9;
-                    gain = -3.6;
-                    mode = "BWC (BT)";
-                    q = 3.26;
-                    type = "Bell";
-                  };
-                  band9 = {
-                    frequency = 10000.0;
-                    gain = -6.6;
-                    mode = "BWC (BT)";
-                    q = 0.70;
-                    type = "Hi-shelf";
-                  };
-                };
+                left = headphoneBands;
+                right = headphoneBands;
               };
               plugins_order = [ "equalizer#0" ];
             };

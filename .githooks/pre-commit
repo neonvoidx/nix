@@ -3,19 +3,55 @@ set -eu
 
 cd "$(git rev-parse --show-toplevel)"
 
-format() {
-  if command -v treefmt >/dev/null 2>&1 && command -v nixfmt >/dev/null 2>&1; then
-    treefmt --fail-on-change
-  elif command -v nix >/dev/null 2>&1 && command -v nix-shell >/dev/null 2>&1; then
-    nixpkgs_source=$(nix eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.nixpkgs.outPath') || return 1
-    nix-shell -I "nixpkgs=$nixpkgs_source" -p treefmt nixfmt --run 'treefmt --fail-on-change'
-  else
-    echo "pre-commit: install treefmt and nixfmt, or Nix with nix-shell." >&2
-    return 1
+# CI uses the same checks without rewriting the checkout.
+mode=${1:-all}
+tools="deadnix statix"
+if [ "$mode" != "--lint-only" ]; then
+  tools="$tools treefmt nixfmt"
+fi
+
+for tool in $tools; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    if [ -n "${NIX_CHECKS_FALLBACK:-}" ] || ! command -v nix >/dev/null 2>&1 || ! command -v nix-shell >/dev/null 2>&1; then
+      echo "pre-commit: missing $tool. Install $tools or Nix with nix-shell." >&2
+      exit 1
+    fi
+    nixpkgs_source=$(nix eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.nixpkgs.outPath')
+    export NIX_CHECKS_FALLBACK=1
+    export mode
+    exec nix-shell -I "nixpkgs=$nixpkgs_source" -p $tools --run '.githooks/pre-commit "$mode"'
   fi
+done
+
+run_deadnix() {
+  deadnix "$@" . --exclude flake.nix hosts/*/hardware-configuration.nix
 }
 
-if ! format; then
-  echo "pre-commit: treefmt failed or changed files. Review and stage any formatting changes, then retry the commit." >&2
-  exit 1
+run_statix() {
+  statix "$1" --ignore 'flake.nix' --ignore 'hosts/*/hardware-configuration.nix' .
+}
+
+# Remember findings even when fixes leave a clean, already formatted file.
+status=0
+if ! run_deadnix --fail; then
+  status=1
+  if [ "$mode" != "--lint-only" ]; then
+    run_deadnix --edit --quiet
+  fi
 fi
+
+# Removing unused arguments can expose empty patterns for Statix to fix.
+if ! run_statix check; then
+  status=1
+  if [ "$mode" != "--lint-only" ]; then
+    run_statix fix
+  fi
+fi
+
+if [ "$mode" != "--lint-only" ]; then
+  treefmt --fail-on-change || status=1
+  if [ "$status" -ne 0 ]; then
+    echo "pre-commit: review and stage any automatic fixes, resolve remaining errors, then retry." >&2
+  fi
+fi
+exit "$status"

@@ -1,5 +1,4 @@
-{ den, ... }:
-{
+_: {
   den.aspects.mpv.homeManager =
     { pkgs, config, ... }:
     let

@@ -236,131 +236,56 @@
                   "kagi"
                   "ddg"
                 ];
-                engines = {
-                  kagi = {
-                    name = "Kagi";
-                    urls = [ { template = "https://kagi.com/search?q={searchTerms}"; } ];
-                    icon = "https://kagi.com/favicon.ico";
-                  };
-                  "ProtonDB" = {
-                    urls = [
-                      {
-                        template = "https://www.protondb.com/search";
-                        params = [
-                          {
-                            name = "q";
-                            value = "{searchTerms}";
-                          }
-                        ];
-                      }
+                engines =
+                  let
+                    nixIcon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+                    param = name: value: { inherit name value; };
+                    search = name: param name "{searchTerms}";
+                    engine = alias: template: params: {
+                      urls = [ ({ inherit template; } // lib.optionalAttrs (params != [ ]) { inherit params; }) ];
+                      definedAliases = [ alias ];
+                    };
+                    nixEngine =
+                      alias: template: params:
+                      engine alias template params // { icon = nixIcon; };
+                    dailyEngine =
+                      alias: template: icon:
+                      engine alias template [ ]
+                      // {
+                        inherit icon;
+                        updateInterval = 24 * 60 * 60 * 1000;
+                      };
+                  in
+                  {
+                    kagi = {
+                      name = "Kagi";
+                      urls = [ { template = "https://kagi.com/search?q={searchTerms}"; } ];
+                      icon = "https://kagi.com/favicon.ico";
+                    };
+                    "ProtonDB" = engine "@p" "https://www.protondb.com/search" [ (search "q") ];
+                    "Nix Packages" = nixEngine "@n" "https://search.nixos.org/packages" [
+                      (param "channel" "unstable")
+                      (param "type" "packages")
+                      (search "query")
                     ];
-                    definedAliases = [ "@p" ];
-                  };
-                  "Nix Packages" = {
-                    urls = [
-                      {
-                        template = "https://search.nixos.org/packages";
-                        params = [
-                          {
-                            name = "channel";
-                            value = "unstable";
-                          }
-                          {
-                            name = "type";
-                            value = "packages";
-                          }
-                          {
-                            name = "query";
-                            value = "{searchTerms}";
-                          }
-                        ];
-                      }
+                    "Nixpkg PR Tracker" = nixEngine "@npr" "https://nixpk.gs/pr-tracker.html" [ (search "pr") ];
+                    "Home Manager options" = nixEngine "@hm" "https://home-manager-options.extranix.com/" [
+                      (param "release" "master")
+                      (search "query")
                     ];
-                    icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-                    definedAliases = [ "@n" ];
+                    "NixOS Wiki" =
+                      dailyEngine "@nw" "https://nixos.wiki/index.php?search={searchTerms}"
+                        "https://nixos.wiki/favicon.png";
+                    "noogle.dev" =
+                      dailyEngine "@no" "https://noogle.dev/q?term={searchTerms}"
+                        "https://nixos.wiki/favicon.png";
+                    youtube =
+                      dailyEngine "@y" "https://youtube.com/results?search_query={searchTerms}"
+                        "https://www.youtube.com/s/desktop/b232f2cf/img/favicon_144x144.png";
+                    devenv = nixEngine "@d" "https://devenv.new" [ (search "q") ];
+                    bing.metaData.hidden = true;
+                    google.metaData.hidden = true;
                   };
-                  "Nixpkg PR Tracker" = {
-                    urls = [
-                      {
-                        template = "https://nixpk.gs/pr-tracker.html";
-                        params = [
-                          {
-                            name = "pr";
-                            value = "{searchTerms}";
-                          }
-                        ];
-                      }
-                    ];
-                    icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-                    definedAliases = [ "@npr" ];
-                  };
-                  "Home Manager options" = {
-                    urls = [
-                      {
-                        template = "https://home-manager-options.extranix.com/";
-                        params = [
-                          {
-                            name = "release";
-                            value = "master";
-                          }
-                          {
-                            name = "query";
-                            value = "{searchTerms}";
-                          }
-                        ];
-                      }
-                    ];
-                    icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-                    definedAliases = [ "@hm" ];
-                  };
-                  "NixOS Wiki" = {
-                    urls = [
-                      {
-                        template = "https://nixos.wiki/index.php?search={searchTerms}";
-                      }
-                    ];
-                    icon = "https://nixos.wiki/favicon.png";
-                    updateInterval = 24 * 60 * 60 * 1000; # every day
-                    definedAliases = [ "@nw" ];
-                  };
-                  "noogle.dev" = {
-                    urls = [
-                      {
-                        template = "https://noogle.dev/q?term={searchTerms}";
-                      }
-                    ];
-                    icon = "https://nixos.wiki/favicon.png";
-                    updateInterval = 24 * 60 * 60 * 1000; # every day
-                    definedAliases = [ "@no" ];
-                  };
-                  "youtube" = {
-                    urls = [
-                      {
-                        template = "https://youtube.com/results?search_query={searchTerms}";
-                      }
-                    ];
-                    icon = "https://www.youtube.com/s/desktop/b232f2cf/img/favicon_144x144.png";
-                    updateInterval = 24 * 60 * 60 * 1000; # every day
-                    definedAliases = [ "@y" ];
-                  };
-                  "devenv" = {
-                    urls = [
-                      {
-                        template = "https://devenv.new";
-                        params = [
-                          {
-                            name = "q";
-                            value = "{searchTerms}";
-                          }
-                        ];
-                      }
-                    ];
-                    icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-                    definedAliases = [ "@d" ];
-                  };
-                  bing.metaData.hidden = true;
-                  google.metaData.hidden = true;
-                };
               };
             };
           };

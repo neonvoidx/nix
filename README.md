@@ -49,12 +49,12 @@ from user aspects through `den.batteries.user-aspects`.
 
 | Category | Included aspects |
 | --- | --- |
-| Shell tools | `bat`, `btop`, `direnv`, `devenv`, `delta`, `eza`, `fastfetch`, `fzf`, `git`, `kitty`, `just`, `lazygit`, `mcp`, `nh`, `nix-index`, `nvim`, `opencode`, `pay-respects`, `starship`, `tealdeer`, `yazi`, `zoxide`, `zsh` |
+| Shell tools | `alien` (nix-alien), `bat`, `btop`, `direnv`, `devenv`, `delta`, `eza`, `fastfetch`, `fzf`, `git`, `kitty`, `just`, `lazygit`, `mcp`, `nh`, `nix-index`, `nvim`, `opencode`, `pay-respects`, `starship`, `tealdeer`, `yazi`, `zoxide`, `zsh` |
 | Desktop | `desktop-environment`, `fonts`, `xdg`, `stylix`, `noctalia`, `luciole`, `flatpak`, `clipboard`, `cursor`, `firefox`, `gtk`, `umbriel`, `xembsni` |
 | Services | `gnome-keyring`, `pipewire`, `streamcontroller`, `usb` |
 | Home | `common`, `files`, `packages` |
-| Media | `cava`, `easyeffects`, `mpv`, `obs-studio`, `pics`, `youtube-music` |
-| Communication | `discord`, `email` |
+| Media | `cava`, `easyeffects`, `mpv`, `obs-studio`, `pics`, `spicetify` |
+| Communication | `discord`, `email`, `kdeconnect` |
 
 ## Adding a host
 
@@ -65,9 +65,6 @@ from user aspects through `den.batteries.user-aspects`.
 myhost = {
   users.neonvoid = neonvoid;
   timezone = "America/New_York";
-  greeting = "My Host";
-  xRes = "1920";
-  yRes = "1080";
   monitors.main = {
     name = "DP-1";
     mode = "1920x1080@60";
@@ -179,11 +176,18 @@ If the checkout lives outside `~/nix`, set the Home Manager option
 `dotfiles.checkoutPath`. It controls build helpers and editable asset symlinks;
 the global justfile also accepts a `DOTFILES_CHECKOUT_PATH` override.
 
-Enable the formatting pre-commit hook once per clone:
+Enable the formatting and lint hook once per clone. Run the same read-only lint checks as CI with the second command.
 
 ```sh
 git config --local core.hooksPath .githooks
+.githooks/pre-commit --lint-only
 ```
+
+The hook removes unused bindings with Deadnix, applies supported Statix fixes,
+then runs treefmt. It can edit unstaged files across the checkout. Any findings
+or formatting changes stop the commit. Review and stage the fixes, resolve
+remaining issues, then retry. Both linters skip generated `flake.nix` and host
+hardware files. Missing tools are supplied by `nix-shell` using the locked nixpkgs.
 
 See [AGENTS.md](AGENTS.md) for detailed agent guidance, framework patterns, and
 MCP setup. See [secrets/README.md](secrets/README.md) for key provisioning and SOPS.

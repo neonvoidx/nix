@@ -151,36 +151,24 @@
             cursor_blink = true;
           };
 
-          plugin = {
-            prepend_preloaders = [
-              {
-                mime = "{audio,video,image}/*";
-                run = "mediainfo";
-              }
-              {
-                mime = "application/subrip";
-                run = "mediainfo";
-              }
-              {
-                mime = "application/postscript";
-                run = "mediainfo";
-              }
-            ];
-            prepend_previewers = [
-              {
-                mime = "{audio,video,image}/*";
-                run = "mediainfo";
-              }
-              {
-                mime = "application/subrip";
-                run = "mediainfo";
-              }
-              {
-                mime = "application/postscript";
-                run = "mediainfo";
-              }
-            ];
-          };
+          plugin =
+            let
+              mediaInfo =
+                map
+                  (mime: {
+                    inherit mime;
+                    run = "mediainfo";
+                  })
+                  [
+                    "{audio,video,image}/*"
+                    "application/subrip"
+                    "application/postscript"
+                  ];
+            in
+            {
+              prepend_preloaders = mediaInfo;
+              prepend_previewers = mediaInfo;
+            };
         };
       };
     };

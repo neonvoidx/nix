@@ -23,6 +23,17 @@
           builtinName = monitors.builtin.name or null;
           primaryName =
             (lib.findFirst (mon: mon.primary or false) { name = ""; } (builtins.attrValues monitors)).name;
+
+          mkWidget =
+            placement_width: placement_height: output: widget:
+            {
+              inherit placement_width placement_height output;
+              rotation = 0.0;
+            }
+            // widget;
+          wideWidget = mkWidget 3440.0 1440.0;
+          portraitWidget = mkWidget 1440.0 2560.0;
+          builtinWidget = mkWidget 1362.0 681.0;
           loginBoxSettings = {
             background_opacity = 0.0;
             center_password_text = false;
@@ -176,47 +187,17 @@
                 auto_locate = false;
               };
 
-              lockscreen_widgets = {
+              lockscreen_widgets = rec {
                 enabled = true;
                 schema_version = 1;
+                # Login boxes first, then the configured zero-padded IDs in numeric order.
                 widget_order =
                   lib.optionals (builtinName != null) [ "lockscreen-login-box@${builtinName}" ]
                   ++ lib.optionals (portraitName != null) [ "lockscreen-login-box@${portraitName}" ]
                   ++ lib.optionals (secondaryName != null) [ "lockscreen-login-box@${secondaryName}" ]
                   ++ lib.optionals (mainName != null) [ "lockscreen-login-box@${mainName}" ]
-                  ++ [
-                    "lockscreen-widget-0000000000000001"
-                    "lockscreen-widget-0000000000000002"
-                    "lockscreen-widget-0000000000000003"
-                    "lockscreen-widget-0000000000000004"
-                    "lockscreen-widget-0000000000000005"
-                    "lockscreen-widget-0000000000000006"
-                    "lockscreen-widget-0000000000000007"
-                    "lockscreen-widget-0000000000000008"
-                    "lockscreen-widget-0000000000000009"
-                    "lockscreen-widget-000000000000000a"
-                    "lockscreen-widget-000000000000000e"
-                    "lockscreen-widget-000000000000000f"
-                    "lockscreen-widget-0000000000000010"
-                    "lockscreen-widget-0000000000000011"
-                    "lockscreen-widget-0000000000000012"
-                    "lockscreen-widget-0000000000000013"
-                    "lockscreen-widget-0000000000000014"
-                    "lockscreen-widget-0000000000000018"
-                    "lockscreen-widget-0000000000000019"
-                    "lockscreen-widget-000000000000001a"
-                    "lockscreen-widget-000000000000001b"
-                    "lockscreen-widget-000000000000001c"
-                    "lockscreen-widget-000000000000001d"
-                    "lockscreen-widget-000000000000001e"
-                    "lockscreen-widget-000000000000001f"
-                    "lockscreen-widget-0000000000000020"
-                    "lockscreen-widget-0000000000000021"
-                    "lockscreen-widget-0000000000000025"
-                    "lockscreen-widget-0000000000000026"
-                    "lockscreen-widget-0000000000000027"
-                    "lockscreen-widget-0000000000000028"
-                  ];
+
+                  ++ builtins.filter (lib.hasPrefix "lockscreen-widget-") (builtins.attrNames widget);
                 grid = {
                   cell_size = 8;
                   major_interval = 4;
@@ -224,27 +205,19 @@
                 };
                 widget =
                   lib.optionalAttrs (mainName != null) {
-                    "lockscreen-login-box@${mainName}" = {
+                    "lockscreen-login-box@${mainName}" = wideWidget mainName {
                       box_height = 196.0;
                       box_width = 720.0;
                       cx = 1728.0;
                       cy = 896.0;
-                      output = mainName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "login_box";
                       settings = loginBoxSettings;
                     };
-                    "lockscreen-widget-0000000000000026" = {
+                    "lockscreen-widget-0000000000000026" = wideWidget mainName {
                       box_height = 256.0;
                       box_width = 288.0;
                       cx = 1728.0;
                       cy = 456.0;
-                      output = mainName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sticker";
                       settings = {
                         background = false;
@@ -257,27 +230,19 @@
                     };
                   }
                   // lib.optionalAttrs (secondaryName != null) {
-                    "lockscreen-login-box@${secondaryName}" = {
+                    "lockscreen-login-box@${secondaryName}" = wideWidget secondaryName {
                       box_height = 196.0;
                       box_width = 720.0;
                       cx = 1728.0;
                       cy = 896.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "login_box";
                       settings = loginBoxSettings;
                     };
-                    "lockscreen-widget-000000000000000e" = {
+                    "lockscreen-widget-000000000000000e" = wideWidget secondaryName {
                       box_height = 224.0;
                       box_width = 640.0;
                       cx = 1720.0;
                       cy = 616.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "clock";
                       settings = {
                         background = false;
@@ -294,133 +259,97 @@
                         shadow = true;
                       };
                     };
-                    "lockscreen-widget-000000000000000f" = {
+                    "lockscreen-widget-000000000000000f" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3282.0;
                       cy = 156.89999389648438;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "cpu_usage";
                         stat2 = "cpu_temp";
                       };
                     };
-                    "lockscreen-widget-0000000000000010" = {
+                    "lockscreen-widget-0000000000000010" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3275.0;
                       cy = 87.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "CPU";
                       };
                     };
-                    "lockscreen-widget-0000000000000011" = {
+                    "lockscreen-widget-0000000000000011" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3275.0;
                       cy = 296.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "RAM";
                       };
                     };
-                    "lockscreen-widget-0000000000000012" = {
+                    "lockscreen-widget-0000000000000012" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3282.0;
                       cy = 371.10000610351562;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "ram_pct";
                         stat2 = "";
                       };
                     };
-                    "lockscreen-widget-0000000000000013" = {
+                    "lockscreen-widget-0000000000000013" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3275.0;
                       cy = 504.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "Net";
                       };
                     };
-                    "lockscreen-widget-0000000000000014" = {
+                    "lockscreen-widget-0000000000000014" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3282.0;
                       cy = 579.0999755859375;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "net_rx";
                         stat2 = "net_tx";
                       };
                     };
-                    "lockscreen-widget-0000000000000018" = {
+                    "lockscreen-widget-0000000000000018" = wideWidget secondaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 142.0;
                       cy = 138.60000610351562;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "weather";
                       settings = {
                         background = true;
                       };
                     };
-                    "lockscreen-widget-0000000000000025" = {
+                    "lockscreen-widget-0000000000000025" = wideWidget secondaryName {
                       box_height = 144.0;
                       box_width = 448.0;
                       cx = 1728.0;
                       cy = 1248.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "media_player";
                       settings = {
                         background_radius = 18;
                       };
                     };
-                    "lockscreen-widget-0000000000000027" = {
+                    "lockscreen-widget-0000000000000027" = wideWidget secondaryName {
                       box_height = 256.0;
                       box_width = 288.0;
                       cx = 1736.0;
                       cy = 432.0;
-                      output = secondaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sticker";
                       settings = {
                         background = false;
@@ -433,27 +362,19 @@
                     };
                   }
                   // lib.optionalAttrs (portraitName != null) {
-                    "lockscreen-login-box@${portraitName}" = {
+                    "lockscreen-login-box@${portraitName}" = portraitWidget portraitName {
                       box_height = 196.0;
                       box_width = 720.0;
                       cx = 728.0;
                       cy = 1459.0;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "login_box";
                       settings = loginBoxSettings;
                     };
-                    "lockscreen-widget-0000000000000019" = {
+                    "lockscreen-widget-0000000000000019" = portraitWidget portraitName {
                       box_height = 224.0;
                       box_width = 640.0;
                       cx = 720.0;
                       cy = 1176.0;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "clock";
                       settings = {
                         background = false;
@@ -470,133 +391,97 @@
                         shadow = true;
                       };
                     };
-                    "lockscreen-widget-000000000000001a" = {
+                    "lockscreen-widget-000000000000001a" = portraitWidget portraitName {
                       box_height = 144.0;
                       box_width = 448.0;
                       cx = 736.0;
                       cy = 1928.0;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "media_player";
                       settings = {
                         background_radius = 18;
                       };
                     };
-                    "lockscreen-widget-000000000000001b" = {
+                    "lockscreen-widget-000000000000001b" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 1329.5;
                       cy = 222.5;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "cpu_usage";
                         stat2 = "cpu_temp";
                       };
                     };
-                    "lockscreen-widget-000000000000001c" = {
+                    "lockscreen-widget-000000000000001c" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 1334.0;
                       cy = 422.5;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "ram_pct";
                         stat2 = "";
                       };
                     };
-                    "lockscreen-widget-000000000000001d" = {
+                    "lockscreen-widget-000000000000001d" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 1334.0;
                       cy = 657.5;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "net_rx";
                         stat2 = "net_tx";
                       };
                     };
-                    "lockscreen-widget-000000000000001e" = {
+                    "lockscreen-widget-000000000000001e" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 112.0;
                       cy = 64.0;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "weather";
                       settings = {
                         background = true;
                       };
                     };
-                    "lockscreen-widget-000000000000001f" = {
+                    "lockscreen-widget-000000000000001f" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 1329.5;
                       cy = 146.5;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "CPU";
                       };
                     };
-                    "lockscreen-widget-0000000000000020" = {
+                    "lockscreen-widget-0000000000000020" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 1334.0;
                       cy = 349.5;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "RAM";
                       };
                     };
-                    "lockscreen-widget-0000000000000021" = {
+                    "lockscreen-widget-0000000000000021" = portraitWidget portraitName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 1334.0;
                       cy = 584.0;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "Net";
                       };
                     };
-                    "lockscreen-widget-0000000000000028" = {
+                    "lockscreen-widget-0000000000000028" = portraitWidget portraitName {
                       box_height = 256.0;
                       box_width = 288.0;
                       cx = 736.0;
                       cy = 952.0;
-                      output = portraitName;
-                      placement_height = 2560.0;
-                      placement_width = 1440.0;
-                      rotation = 0.0;
                       type = "sticker";
                       settings = {
                         background = false;
@@ -609,44 +494,28 @@
                     };
                   }
                   // lib.optionalAttrs (builtinName != null) {
-                    "lockscreen-login-box@${builtinName}" = {
+                    "lockscreen-login-box@${builtinName}" = builtinWidget builtinName {
                       box_height = 196.0;
                       box_width = 810.0;
                       cx = 681.0;
                       cy = 498.73236083984375;
-                      output = builtinName;
-                      placement_height = 681.0;
-                      placement_width = 1362.0;
-                      rotation = 0.0;
                       type = "login_box";
-                      settings = {
+
+                      settings = loginBoxSettings // {
                         background_color = "surface_container";
                         background_opacity = 0.88;
                         background_radius = 12.0;
-                        center_password_text = false;
                         input_opacity = 1.0;
                         input_radius = 6.0;
-                        layout = "regular";
-                        show_caps_lock = true;
-                        show_keyboard_layout = true;
-                        show_login_button = true;
-                        show_media = true;
-                        show_session_buttons = true;
-                        show_unlock_hint = true;
-                        show_weather = true;
                       };
                     };
                   }
                   // {
-                    "lockscreen-widget-0000000000000001" = {
+                    "lockscreen-widget-0000000000000001" = wideWidget primaryName {
                       box_height = 96.0;
                       box_width = 496.0;
                       cx = 1728.0;
                       cy = 1360.0;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "audio_visualizer";
                       settings = {
                         background = false;
@@ -654,15 +523,11 @@
                         show_when_idle = true;
                       };
                     };
-                    "lockscreen-widget-0000000000000002" = {
+                    "lockscreen-widget-0000000000000002" = wideWidget primaryName {
                       box_height = 224.0;
                       box_width = 640.0;
                       cx = 1720.0;
                       cy = 648.0;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "clock";
                       settings = {
                         background = false;
@@ -679,118 +544,86 @@
                         shadow = true;
                       };
                     };
-                    "lockscreen-widget-0000000000000003" = {
+                    "lockscreen-widget-0000000000000003" = wideWidget primaryName {
                       box_height = 144.0;
                       box_width = 448.0;
                       cx = 1720.0;
                       cy = 1240.0;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "media_player";
                       settings = {
                         background_radius = 18;
                       };
                     };
-                    "lockscreen-widget-0000000000000004" = {
+                    "lockscreen-widget-0000000000000004" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3274.0;
                       cy = 148.89999389648438;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "cpu_usage";
                         stat2 = "cpu_temp";
                       };
                     };
-                    "lockscreen-widget-0000000000000005" = {
+                    "lockscreen-widget-0000000000000005" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3274.0;
                       cy = 363.10000610351562;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "ram_pct";
                         stat2 = "";
                       };
                     };
-                    "lockscreen-widget-0000000000000006" = {
+                    "lockscreen-widget-0000000000000006" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3274.0;
                       cy = 571.0999755859375;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "sysmon";
                       settings = {
                         stat = "net_rx";
                         stat2 = "net_tx";
                       };
                     };
-                    "lockscreen-widget-0000000000000007" = {
+                    "lockscreen-widget-0000000000000007" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 134.0;
                       cy = 130.60000610351562;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "weather";
                       settings = {
                         background = true;
                       };
                     };
-                    "lockscreen-widget-0000000000000008" = {
+                    "lockscreen-widget-0000000000000008" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3267.0;
                       cy = 79.0;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "CPU";
                       };
                     };
-                    "lockscreen-widget-0000000000000009" = {
+                    "lockscreen-widget-0000000000000009" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3267.0;
                       cy = 294.20001220703125;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;
                         title = "RAM";
                       };
                     };
-                    "lockscreen-widget-000000000000000a" = {
+                    "lockscreen-widget-000000000000000a" = wideWidget primaryName {
                       box_height = 0.0;
                       box_width = 0.0;
                       cx = 3267.0;
                       cy = 502.19998168945312;
-                      output = primaryName;
-                      placement_height = 1440.0;
-                      placement_width = 3440.0;
-                      rotation = 0.0;
                       type = "label";
                       settings = {
                         background = false;

@@ -111,11 +111,8 @@ in
       };
 
       isMultiMonitor = true;
-      xRes = "3440";
-      yRes = "1440";
 
       gpuPciDev = "0000:03:00.0"; # AMD RX 9070 XT
-      gpuPciAudioDev = "0000:03:00.1";
       gpuVendorDeviceId = "1002:7550";
 
       audio = {
@@ -170,9 +167,7 @@ in
         VKD3D_CONFIG = "no_upload_hvv";
       };
 
-      greeting = "The Void";
       inherit timezone;
-      isGaming = true;
     };
 
     voidframe = {
@@ -190,16 +185,12 @@ in
       };
 
       isLaptop = true;
-      xRes = "2880";
-      yRes = "1920";
 
       network = {
         wireless = true;
       };
 
-      greeting = "Void Frame";
       inherit timezone;
-      isGaming = false;
     };
   };
 }

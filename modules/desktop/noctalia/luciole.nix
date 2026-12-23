@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   den.aspects.luciole = {
     nixos =
       { pkgs, ... }:
