@@ -7,8 +7,6 @@
         imports = [ inputs.stylix.nixosModules.stylix ];
         stylix = {
           enable = true;
-          # TODO: https://github.com/nix-community/stylix/pull/2570
-          enableReleaseChecks = false;
           polarity = "dark";
 
           targets = {
