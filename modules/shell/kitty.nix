@@ -1,7 +1,7 @@
 {
   den.aspects.kitty.homeManager =
     {
-      config,
+      pkgs,
       ...
     }:
     {
@@ -11,7 +11,8 @@
         themeFile = "Eldritch";
 
         actionAliases = {
-          "kitty_scrollback_nvim" = "kitten ${config.xdg.configHome}/kitty/kitty_scrollback_nvim.py";
+          "kitty_scrollback_nvim" =
+            "kitten ${pkgs.vimPlugins.kitty-scrollback-nvim}/python/kitty_scrollback_nvim.py";
         };
 
         font = {

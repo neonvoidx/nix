@@ -665,6 +665,21 @@
                 # Games tagged by the client get bare frames.
                 (mkGameRule { content_type = "game"; })
 
+                # Warframe launcher (Steam 230410, Proton Wayland driver) is a
+                # fixed-size window; do not fullscreen/tile it. The actual game
+                # uses a different window identity.
+                {
+                  match = {
+                    app_id = "^launcher\\.exe$";
+                    title = "^Warframe$";
+                  };
+                  default_fullscreen = false;
+                  default_floating = true;
+                  default_focused = true;
+                  confine_pointer = false;
+                  background_render = false;
+                }
+
                 # Noctalia settings
                 {
                   match = {
