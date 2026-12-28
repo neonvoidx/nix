@@ -126,6 +126,7 @@
           show-me-your-name.enable = true;
           silent-typing.enable = true;
           taptap.enable = true;
+          who-reacted.enable = true;
         };
       };
 
