@@ -459,12 +459,14 @@
                   name = "thunderbird";
                   layout.mode = "scrolling";
                   spawn_when_empty = "thunderbird";
+                  capture_launches = false;
                   sticky = true;
                 }
                 {
                   name = "steam";
                   layout.mode = "scrolling";
                   spawn_when_empty = "steam";
+                  capture_launches = false;
                   sticky = true;
                 }
               ];
@@ -858,7 +860,9 @@
                 }
 
                 # Steam's main client window is the only window in the scratchpad, so
-                # Mod+S reveals just the client.
+                # Mod+S reveals just the client. The scratchpad itself does not
+                # capture launches, so unrelated apps opened while Steam is visible
+                # stay on the workspace underneath instead of joining the pad.
                 {
                   match = {
                     app_id = "^steam$";
@@ -868,17 +872,23 @@
                   default_focused = false;
                 }
 
-                # Steam child windows (friends list, settings, pages) should
-                # stay in the Steam scratchpad too. Notifications are excluded
-                # above, and Special Offers / sign-in keep their own rule below.
+                # Parentless Steam secondary windows that should travel with the
+                # client keep their own explicit scratchpad rule. Avoid a broad
+                # catch-all here: Steam's menus and other transient UI are X11
+                # oddities, and forcing every non-main window through a
+                # non-floating scratchpad rule can make them disappear.
                 {
                   match = {
                     app_id = "^steam$";
-                    title = "^(?!Steam$|^notificationtoasts).+$";
+                    title = "^(Steam Settings|Friends List)$";
                   };
                   default_scratchpad = "steam";
-                  default_focused = false;
-                  default_floating = false;
+                  default_floating = true;
+                  default_position = {
+                    x = 0;
+                    y = 0;
+                    anchor = "center";
+                  };
                 }
 
                 # Steam's Special Offers and sign-in windows belong with the
