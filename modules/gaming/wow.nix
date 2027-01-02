@@ -7,8 +7,8 @@
         pname = "tradeskillmaster";
         version = "1.0.17";
         src = pkgs.fetchurl {
-          url = "https://tsm-desktop-app-builds-production.nyc3.cdn.digitaloceanspaces.com/versions/1.0.17/TradeSkillMaster.AppImage";
-          hash = "sha256-TRGQfn4uoU4DoUDnBDYh3P/CuETVwHDC2vlBRyxnw9Q=";
+          url = "https://desktop-app-builds.tradeskillmaster.com/versions/1.0.19/TradeSkillMaster.AppImage";
+          hash = "sha256-plNTxurQjZ6LlE2FE76hcUq64jFHi+HA26+tOpPgv7M=";
         };
       };
     in
