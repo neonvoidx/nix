@@ -162,9 +162,6 @@ in
         PROTON_ENABLE_HDR = "1";
         PROTON_FSR4_UPGRADE = "1";
         PROTON_XESS_UPGRADE = "1";
-        # RDNA4 workarounds for VKD3D ring timeouts and upload heaps.
-        RADV_DEBUG = "nomeshshader";
-        VKD3D_CONFIG = "no_upload_hvv";
       };
 
       inherit timezone;

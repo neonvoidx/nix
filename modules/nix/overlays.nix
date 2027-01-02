@@ -108,6 +108,20 @@
                 };
               };
             })
+            # NixOS/nixpkgs#609535: libzen 0.4.42 turned BitStream_Fast::BufferUnderRun
+            # from a public field into an accessor method.
+            # TODO: remove once https://github.com/NixOS/nixpkgs/pull/609797 reaches Hydra
+            (final: prev: {
+              libmediainfo = prev.libmediainfo.overrideAttrs (old: {
+                postPatch = ''
+                  substituteInPlace ../../../Source/MediaInfo/File__Analyze.cpp \
+                    --replace-fail 'BS->BufferUnderRun' 'BS->BufferUnderRun()'
+                  substituteInPlace ../../../Source/MediaInfo/Video/File_Ffv1.cpp \
+                    --replace-fail 'BS->BufferUnderRun' 'BS->BufferUnderRun()'
+                ''
+                + (old.postPatch or "");
+              });
+            })
           ];
       };
     };

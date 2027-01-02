@@ -32,7 +32,6 @@
           };
           kernelModules = [
             "amdgpu"
-            "ntsync"
           ];
           kernelParams = [
             # Disables GFXOFF (0x8000) and stutter mode (0x20000); costs ~30W of idle power.
@@ -50,6 +49,8 @@
             initrd.enable = lib.mkDefault true;
             opencl.enable = true;
             overdrive.enable = true;
+            # Keep LACT overdrive support enabled without disabling GFXOFF.
+            overdrive.ppfeaturemask = "0xfff7ffff";
           };
           firmware = [ pkgs.linux-firmware ];
           graphics = {
